@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" fill="none">
+  <defs>
+    <radialGradient id="revGlow" cx="55%" cy="42%" r="60%">
+      <stop offset="0%" stop-color="#ff2f3a" stop-opacity="0.38"/>
+      <stop offset="55%" stop-color="#ff6b4a" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#07080a" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="revLine" x1="120" y1="430" x2="660" y2="150" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#9c9c9d"/>
+      <stop offset="45%" stop-color="#ffb347"/>
+      <stop offset="72%" stop-color="#ff6b4a"/>
+      <stop offset="100%" stop-color="#ff2f3a"/>
+    </linearGradient>
+    <linearGradient id="revArea" x1="0" y1="150" x2="0" y2="480" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ff2f3a" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#07080a" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="600" fill="#0b0c10"/>
+  <rect width="800" height="600" fill="url(#revGlow)"/>
+  <!-- Minimal perspective board grid -->
+  <g transform="translate(150 110)" opacity="0.9">
+    <rect x="0" y="0" width="320" height="320" rx="14" fill="#111216" stroke="rgba(255,255,255,0.12)" stroke-width="1.5"/>
+    <g fill="#1b1c22">
+      <rect x="40" y="0" width="40" height="40"/><rect x="120" y="0" width="40" height="40"/><rect x="200" y="0" width="40" height="40"/><rect x="280" y="0" width="40" height="40"/>
+      <rect x="0" y="40" width="40" height="40"/><rect x="80" y="40" width="40" height="40"/><rect x="160" y="40" width="40" height="40"/><rect x="240" y="40" width="40" height="40"/>
+      <rect x="40" y="80" width="40" height="40"/><rect x="120" y="80" width="40" height="40"/><rect x="200" y="80" width="40" height="40"/><rect x="280" y="80" width="40" height="40"/>
+      <rect x="0" y="120" width="40" height="40"/><rect x="80" y="120" width="40" height="40"/><rect x="160" y="120" width="40" height="40"/><rect x="240" y="120" width="40" height="40"/>
+      <rect x="40" y="160" width="40" height="40"/><rect x="120" y="160" width="40" height="40"/><rect x="200" y="160" width="40" height="40"/><rect x="280" y="160" width="40" height="40"/>
+      <rect x="0" y="200" width="40" height="40"/><rect x="80" y="200" width="40" height="40"/><rect x="160" y="200" width="40" height="40"/><rect x="240" y="200" width="40" height="40"/>
+      <rect x="40" y="240" width="40" height="40"/><rect x="120" y="240" width="40" height="40"/><rect x="200" y="240" width="40" height="40"/><rect x="280" y="240" width="40" height="40"/>
+      <rect x="0" y="280" width="40" height="40"/><rect x="80" y="280" width="40" height="40"/><rect x="160" y="280" width="40" height="40"/><rect x="240" y="280" width="40" height="40"/>
+    </g>
+    <!-- Highlighted tactical squares -->
+    <rect x="160" y="120" width="40" height="40" fill="#ffb347" fill-opacity="0.28"/>
+    <rect x="240" y="40" width="40" height="40" fill="#ff2f3a" fill-opacity="0.34"/>
+    <path d="M180 140 L254 66" stroke="#ffb347" stroke-width="4" stroke-linecap="round"/>
+    <polygon points="262,58 244,63 257,76" fill="#ffb347"/>
+    <!-- Brilliant badge on square -->
+    <circle cx="276" cy="44" r="14" fill="#ffb347"/>
+    <text x="276" y="49" text-anchor="middle" fill="#07080a" font-family="monospace" font-size="14" font-weight="700">!!</text>
+  </g>
+  <!-- Floating accuracy telemetry card -->
+  <g transform="translate(360 220)">
+    <rect x="0" y="0" width="330" height="230" rx="18" fill="#101116" fill-opacity="0.92" stroke="rgba(255,255,255,0.12)"/>
+    <text x="26" y="40" fill="#9c9c9d" font-family="monospace" font-size="13" letter-spacing="1.4">ACCURACY</text>
+    <text x="26" y="78" fill="#ffffff" font-family="monospace" font-size="36" font-weight="700">94.8%</text>
+    <rect x="210" y="26" width="92" height="26" rx="13" fill="#ff2f3a" fill-opacity="0.18" stroke="#ff2f3a" stroke-opacity="0.5"/>
+    <text x="256" y="43" text-anchor="middle" fill="#ff6b4a" font-family="monospace" font-size="12" font-weight="600">0 BLUNDERS</text>
+    <path d="M26 178 C74 176, 102 146, 146 150 C190 154, 224 114, 260 116 C284 118, 294 98, 304 94 L304 196 L26 196 Z" fill="url(#revArea)"/>
+    <path d="M26 178 C74 176, 102 146, 146 150 C190 154, 224 114, 260 116 C284 118, 294 98, 304 94" stroke="url(#revLine)" stroke-width="3.5" stroke-linecap="round"/>
+    <circle cx="260" cy="116" r="5" fill="#ffb347"/>
+    <circle cx="304" cy="94" r="5.5" fill="#ff2f3a"/>
+  </g>
+</svg>
