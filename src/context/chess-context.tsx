@@ -5,32 +5,6 @@ import { warmupStockfish } from "@/services/engine";
 import { SAMPLE_GAMES } from "@/services/openings";
 
 const STORAGE_GAMES_KEY = "chessborne:saved_games:v1";
-const STORAGE_QUOTA_KEY = "chessborne:review_quota:v1";
-const MAX_FREE_DAILY_REVIEWS = 3;
-
-interface QuotaState {
-  date: string;
-  used: number;
-  tier: "free" | "pro";
-}
-
-function todayKey(): string {
-  return new Date().toISOString().slice(0, 10);
-}
-
-function loadQuota(): QuotaState {
-  try {
-    const raw = localStorage.getItem(STORAGE_QUOTA_KEY);
-    if (raw) {
-      const parsed = JSON.parse(raw) as QuotaState;
-      if (parsed.date === todayKey()) return parsed;
-      return { date: todayKey(), used: 0, tier: parsed.tier ?? "free" };
-    }
-  } catch {
-    // ignore
-  }
-  return { date: todayKey(), used: 0, tier: "free" };
-}
 
 function loadSavedGames(): ReviewedGame[] {
   try {
@@ -60,10 +34,7 @@ interface ChessContextValue {
   isAnalyzing: boolean;
   analysisProgress: { done: number; total: number } | null;
   analysisError: string | null;
-  quota: QuotaState;
-  remainingFreeReviews: number;
-  setTier: (tier: "free" | "pro") => void;
-  runReview: (pgn: string, opts?: { countAgainstQuota?: boolean; fastFallback?: boolean }) => Promise<ReviewedGame | null>;
+  runReview: (pgn: string, opts?: { fastFallback?: boolean }) => Promise<ReviewedGame | null>;
   loadSampleAndReview: (sampleId?: string) => Promise<ReviewedGame | null>;
   sendPositionToBoard: (fen: string) => void;
   jumpToReviewPly: (ply: number) => void;
@@ -84,19 +55,10 @@ export function ChessProvider({ children }: { children: React.ReactNode }) {
   const [isAnalyzing, setIsAnalyzing] = useState<boolean>(false);
   const [analysisProgress, setAnalysisProgress] = useState<{ done: number; total: number } | null>(null);
   const [analysisError, setAnalysisError] = useState<string | null>(null);
-  const [quota, setQuota] = useState<QuotaState>(loadQuota);
 
   useEffect(() => {
     warmupStockfish().then((ok) => setStockfishReady(ok));
   }, []);
-
-  useEffect(() => {
-    try {
-      localStorage.setItem(STORAGE_QUOTA_KEY, JSON.stringify(quota));
-    } catch {
-      // ignore
-    }
-  }, [quota]);
 
   useEffect(() => {
     try {
@@ -106,26 +68,22 @@ export function ChessProvider({ children }: { children: React.ReactNode }) {
     }
   }, [savedGames]);
 
-  const setTier = useCallback((tier: "free" | "pro") => {
-    setQuota((prev) => ({ ...prev, date: todayKey(), tier }));
-  }, []);
-
-  const remainingFreeReviews =
-    quota.tier === "pro" ? Infinity : Math.max(0, MAX_FREE_DAILY_REVIEWS - quota.used);
-
   const runReview = useCallback(
     async (
       pgn: string,
-      opts: { countAgainstQuota?: boolean; fastFallback?: boolean } = {},
+      opts: { fastFallback?: boolean } = {},
     ): Promise<ReviewedGame | null> => {
-      const { countAgainstQuota = true, fastFallback = false } = opts;
+      const { fastFallback = false } = opts;
+      const trimmed = pgn.trim();
       setAnalysisError(null);
 
-      if (countAgainstQuota && quota.tier === "free" && quota.used >= MAX_FREE_DAILY_REVIEWS) {
-        setAnalysisError(
-          `Daily free review limit (${MAX_FREE_DAILY_REVIEWS}/day) reached. Switch to Pro tier for unlimited reviews.`,
-        );
-        return null;
+      // Return instantly if this exact PGN was already analyzed in session/storage
+      const cached = savedGames.find((g) => g.pgn.trim() === trimmed);
+      if (cached && !fastFallback) {
+        setReviewedGame(cached);
+        setActivePly(cached.moves.length);
+        setPgnInput(pgn);
+        return cached;
       }
 
       setIsAnalyzing(true);
@@ -141,16 +99,9 @@ export function ChessProvider({ children }: { children: React.ReactNode }) {
         setActivePly(result.moves.length);
         setPgnInput(pgn);
         setSavedGames((prev) => {
-          const filtered = prev.filter((g) => g.pgn.trim() !== pgn.trim());
+          const filtered = prev.filter((g) => g.pgn.trim() !== trimmed);
           return [result, ...filtered].slice(0, 12);
         });
-        if (countAgainstQuota && quota.tier === "free") {
-          setQuota((prev) => ({
-            ...prev,
-            date: todayKey(),
-            used: prev.date === todayKey() ? prev.used + 1 : 1,
-          }));
-        }
         return result;
       } catch (err) {
         const message = err instanceof Error ? err.message : "Failed to parse or analyze PGN.";
@@ -161,14 +112,14 @@ export function ChessProvider({ children }: { children: React.ReactNode }) {
         setAnalysisProgress(null);
       }
     },
-    [quota.tier, quota.used, useStockfish],
+    [savedGames, useStockfish],
   );
 
   const loadSampleAndReview = useCallback(
     async (sampleId?: string) => {
       const found = SAMPLE_GAMES.find((s) => s.id === sampleId) ?? SAMPLE_GAMES[0];
       setPgnInput(found.pgn);
-      return runReview(found.pgn, { countAgainstQuota: false });
+      return runReview(found.pgn);
     },
     [runReview],
   );
@@ -198,9 +149,6 @@ export function ChessProvider({ children }: { children: React.ReactNode }) {
         isAnalyzing,
         analysisProgress,
         analysisError,
-        quota,
-        remainingFreeReviews,
-        setTier,
         runReview,
         loadSampleAndReview,
         sendPositionToBoard,

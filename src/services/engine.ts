@@ -153,6 +153,8 @@ class StockfishWorkerManager {
       let bestMoveUci: string | null = null;
       let maxDepth = 0;
       let finished = false;
+      let lastProgressAt = 0;
+      let lastProgressDepth = 0;
 
       const cleanup = () => {
         this.listeners.delete(onLine);
@@ -212,8 +214,13 @@ class StockfishWorkerManager {
           if (parsed) {
             linesByIdx.set(parsed.multipv, parsed);
             if (parsed.depth > maxDepth) maxDepth = parsed.depth;
-            if (opts.onProgress && parsed.depth >= 2) {
-              opts.onProgress(buildSnapshot());
+            if (opts.onProgress && parsed.depth >= 3) {
+              const now = performance.now();
+              if (parsed.depth > lastProgressDepth && now - lastProgressAt >= 180) {
+                lastProgressAt = now;
+                lastProgressDepth = parsed.depth;
+                opts.onProgress(buildSnapshot());
+              }
             }
           }
         } else if (line.startsWith("bestmove ")) {
@@ -251,6 +258,15 @@ class StockfishWorkerManager {
 }
 
 const stockfishManager = new StockfishWorkerManager();
+const evalCache = new Map<string, PositionAnalysis>();
+
+function cacheSet(key: string, val: PositionAnalysis) {
+  if (evalCache.size > 400) {
+    const firstKey = evalCache.keys().next().value;
+    if (firstKey !== undefined) evalCache.delete(firstKey);
+  }
+  evalCache.set(key, val);
+}
 
 export async function warmupStockfish(): Promise<boolean> {
   return stockfishManager.warmup();
@@ -259,7 +275,7 @@ export async function warmupStockfish(): Promise<boolean> {
 /**
  * Unified async position evaluator.
  * Uses Stockfish 19 Lite (single-threaded WASM Web Worker) when enabled,
- * with instant deterministic PST fallback if disabled or unavailable.
+ * with caching and instant deterministic PST fallback if disabled or unavailable.
  */
 export async function analyzePosition(
   fen: string,
@@ -278,6 +294,12 @@ export async function analyzePosition(
     return evaluateFast(fen, multiPv);
   }
 
+  const cacheKey = `${fen}|${multiPv}|${depth}|${movetimeMs ?? ""}`;
+  const cached = evalCache.get(cacheKey);
+  if (cached) {
+    return cached;
+  }
+
   try {
     const sfResult = await stockfishManager.enqueue(() =>
       stockfishManager.runSearch(fen, {
@@ -290,6 +312,7 @@ export async function analyzePosition(
       }),
     );
     if (sfResult && sfResult.lines.length > 0) {
+      cacheSet(cacheKey, sfResult);
       return sfResult;
     }
   } catch {

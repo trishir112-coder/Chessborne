@@ -113,77 +113,71 @@ pre,
     inset 0 -1px 0 rgba(0, 0, 0, 0.25);
 }
 
-/* Dark glass workspace surfaces */
+/* Dark glass workspace surfaces — lightweight compositor-friendly opacity + crisp hairline */
 .glass-panel {
-  background: rgba(14, 15, 19, 0.74);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
+  background: rgba(13, 14, 18, 0.88);
   border: 1px solid rgba(255, 255, 255, 0.1);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
 }
 
-/* Living Warm Aurora Keyframes — 0% starts at full bloom */
+/* Living Warm Aurora Keyframes — transform-only for 60fps GPU compositing; 0% starts at full bloom */
 @keyframes aurora-blade-1 {
   0% {
-    transform: translate3d(-4%, -3%, 0) rotate(-26deg) scale(1);
-    opacity: 0.92;
+    transform: translate3d(-3%, -2%, 0) rotate(-25deg) scale(1);
   }
   33% {
-    transform: translate3d(5%, 3%, 0) rotate(-21deg) scale(1.06, 0.96);
-    opacity: 0.76;
+    transform: translate3d(4%, 3%, 0) rotate(-21deg) scale(1.05, 0.97);
   }
   66% {
-    transform: translate3d(1%, 6%, 0) rotate(-29deg) scale(0.97, 1.05);
-    opacity: 0.88;
+    transform: translate3d(1%, 5%, 0) rotate(-28deg) scale(0.98, 1.04);
   }
   100% {
-    transform: translate3d(-4%, -3%, 0) rotate(-26deg) scale(1);
-    opacity: 0.92;
+    transform: translate3d(-3%, -2%, 0) rotate(-25deg) scale(1);
   }
 }
 
 @keyframes aurora-blade-2 {
   0% {
     transform: translate3d(3%, -2%, 0) rotate(-18deg) scale(1.02);
-    opacity: 0.88;
   }
   50% {
-    transform: translate3d(-6%, 5%, 0) rotate(-24deg) scale(0.94, 1.07);
-    opacity: 0.68;
+    transform: translate3d(-5%, 4%, 0) rotate(-24deg) scale(0.96, 1.05);
   }
   100% {
     transform: translate3d(3%, -2%, 0) rotate(-18deg) scale(1.02);
-    opacity: 0.88;
   }
 }
 
 @keyframes aurora-blade-3 {
   0% {
-    transform: translate3d(-2%, 4%, 0) rotate(-32deg) scale(1);
-    opacity: 0.84;
+    transform: translate3d(-2%, 3%, 0) rotate(-31deg) scale(1);
   }
   45% {
-    transform: translate3d(6%, -4%, 0) rotate(-26deg) scale(1.08, 0.95);
-    opacity: 0.94;
+    transform: translate3d(5%, -3%, 0) rotate(-25deg) scale(1.06, 0.96);
   }
   100% {
-    transform: translate3d(-2%, 4%, 0) rotate(-32deg) scale(1);
-    opacity: 0.84;
+    transform: translate3d(-2%, 3%, 0) rotate(-31deg) scale(1);
   }
 }
 
 @keyframes aurora-blade-4 {
   0% {
-    transform: translate3d(4%, 3%, 0) rotate(-14deg) scale(1);
-    opacity: 0.78;
+    transform: translate3d(3%, 2%, 0) rotate(-14deg) scale(1);
   }
   50% {
-    transform: translate3d(-5%, -3%, 0) rotate(-20deg) scale(1.05);
-    opacity: 0.62;
+    transform: translate3d(-4%, -3%, 0) rotate(-20deg) scale(1.04);
   }
   100% {
-    transform: translate3d(4%, 3%, 0) rotate(-14deg) scale(1);
-    opacity: 0.78;
+    transform: translate3d(3%, 2%, 0) rotate(-14deg) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aurora-streak-1,
+  .aurora-streak-2,
+  .aurora-streak-3,
+  .aurora-streak-4 {
+    animation: none;
   }
 }
 

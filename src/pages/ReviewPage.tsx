@@ -8,7 +8,6 @@ import {
   ChevronLeft,
   ChevronRight,
   Cpu,
-  Crown,
   RotateCcw,
   Send,
   Sparkles,
@@ -62,9 +61,6 @@ export function ReviewPage() {
     isAnalyzing,
     analysisProgress,
     analysisError,
-    quota,
-    remainingFreeReviews,
-    setTier,
     runReview,
     loadSampleAndReview,
     sendPositionToBoard,
@@ -247,24 +243,6 @@ export function ReviewPage() {
                 ? "Stockfish 19 Lite"
                 : "SF19 Initializing"
               : "Fast Heuristic"}
-          </button>
-
-          {/* Free vs Pro daily review quota toggle */}
-          <button
-            type="button"
-            onClick={() => setTier(quota.tier === "free" ? "pro" : "free")}
-            className={cn(
-              "inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1.5 font-mono text-[11px] transition",
-              quota.tier === "pro"
-                ? "border-[#ff2f3a]/50 bg-[#ff2f3a]/15 text-white"
-                : "border-white/12 bg-white/[0.04] text-[#9c9c9d] hover:text-white",
-            )}
-            title="Toggle Free (3/day) vs Pro (Unlimited) tier"
-          >
-            <Crown className="size-3.5 text-[#ffb347]" />
-            {quota.tier === "pro"
-              ? "PRO · Unlimited"
-              : `FREE · ${remainingFreeReviews}/3 left`}
           </button>
         </div>
       </div>

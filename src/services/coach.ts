@@ -47,27 +47,27 @@ export function winLossToAccuracy(winLoss: number): number {
 }
 
 function nonPawnMaterial(fen: string): number {
-  const chess = new Chess(fen);
+  const boardPart = fen.split(" ")[0] ?? "";
   let total = 0;
-  for (const row of chess.board()) {
-    for (const sq of row) {
-      if (sq && sq.type !== "p" && sq.type !== "k") {
-        total += PIECE_MAT[sq.type];
-      }
-    }
+  for (const ch of boardPart) {
+    const lower = ch.toLowerCase();
+    if (lower === "n" || lower === "b") total += 3;
+    else if (lower === "r") total += 5;
+    else if (lower === "q") total += 9;
   }
   return total;
 }
 
 function sideMaterial(fen: string, color: "w" | "b"): number {
-  const chess = new Chess(fen);
+  const boardPart = fen.split(" ")[0] ?? "";
+  const isWhite = color === "w";
   let total = 0;
-  for (const row of chess.board()) {
-    for (const sq of row) {
-      if (sq && sq.color === color) {
-        total += PIECE_MAT[sq.type];
-      }
-    }
+  for (const ch of boardPart) {
+    if (!/[pnbrqPNBRQ]/.test(ch)) continue;
+    const chIsWhite = ch <= "Z";
+    if (chIsWhite !== isWhite) continue;
+    const lower = ch.toLowerCase() as PieceSymbol;
+    total += PIECE_MAT[lower];
   }
   return total;
 }
@@ -79,12 +79,11 @@ function detectPhase(ply: number, fen: string, bookPlies: number): GamePhase {
   return "middlegame";
 }
 
-function findHangingTarget(fenAfter: string, moverColor: "w" | "b"): string | null {
-  const chess = new Chess(fenAfter);
+function findHangingTarget(chessAfter: Chess, moverColor: "w" | "b"): string | null {
   const opponent = moverColor === "w" ? "b" : "w";
   // Check if opponent has a lucrative capture right away
-  if (chess.turn() !== opponent) return null;
-  const oppMoves = chess.moves({ verbose: true });
+  if (chessAfter.turn() !== opponent) return null;
+  const oppMoves = chessAfter.moves({ verbose: true });
   let bestVictimValue = 0;
   let victimName: string | null = null;
   const names: Record<PieceSymbol, string> = {
@@ -134,7 +133,7 @@ function generateCoachExplanation(params: {
   const isCheck = chessAfter.inCheck();
   const isCapture = san.includes("x");
   const isCastle = san === "O-O" || san === "O-O-O";
-  const hanging = findHangingTarget(fenAfter, color);
+  const hanging = findHangingTarget(chessAfter, color);
 
   if (isMate) {
     return `${san} delivers checkmate and seals the game cleanly for ${sideLabel}.`;
@@ -295,11 +294,13 @@ export async function reviewPgnGame(
       preferStockfish: useStockfish,
       depth,
       multiPv: 2,
-      movetimeMs: useStockfish ? 140 : undefined,
+      movetimeMs: useStockfish ? 75 : undefined,
       signal,
     });
     evals.push(res);
-    onProgress?.(i, positions.length - 1);
+    if (i === positions.length - 1 || i % 3 === 0) {
+      onProgress?.(i, positions.length - 1);
+    }
   }
 
   const whiteCounts = emptyCounts();

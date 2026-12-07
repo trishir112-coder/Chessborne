@@ -26,7 +26,7 @@ export function FloatingPillNav({ onAnalyzePgnClick }: FloatingPillNavProps) {
     <header className="pointer-events-none fixed inset-x-0 top-4 z-50 flex justify-center px-3 sm:px-6">
       <nav
         aria-label="Primary"
-        className="pointer-events-auto flex w-full max-w-[680px] items-center justify-between gap-2 rounded-full border border-white/10 bg-[#0b0c10]/75 px-3 py-2 backdrop-blur-xl sm:w-auto sm:min-w-[540px] sm:gap-6 sm:px-4"
+        className="pointer-events-auto flex w-full max-w-[680px] items-center justify-between gap-2 rounded-full border border-white/10 bg-[#0b0c10]/85 px-3 py-2 backdrop-blur-md sm:w-auto sm:min-w-[540px] sm:gap-6 sm:px-4"
         style={{
           boxShadow:
             "inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 16px 40px rgba(0, 0, 0, 0.55)",

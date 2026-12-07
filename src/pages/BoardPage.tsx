@@ -123,27 +123,32 @@ export function BoardPage() {
     }
 
     setSearching(true);
-    analyzePosition(currentFen, {
-      preferStockfish: true,
-      depth: 13,
-      multiPv: 3,
-      movetimeMs: 1400,
-      signal: controller.signal,
-      onProgress: (partial) => {
-        if (!controller.signal.aborted) setAnalysis(partial);
-      },
-    })
-      .then((res) => {
-        if (!controller.signal.aborted) {
-          setAnalysis(res);
-          setSearching(false);
-        }
+    const debounceId = window.setTimeout(() => {
+      analyzePosition(currentFen, {
+        preferStockfish: true,
+        depth: 12,
+        multiPv: 3,
+        movetimeMs: 900,
+        signal: controller.signal,
+        onProgress: (partial) => {
+          if (!controller.signal.aborted) setAnalysis(partial);
+        },
       })
-      .catch(() => {
-        if (!controller.signal.aborted) setSearching(false);
-      });
+        .then((res) => {
+          if (!controller.signal.aborted) {
+            setAnalysis(res);
+            setSearching(false);
+          }
+        })
+        .catch(() => {
+          if (!controller.signal.aborted) setSearching(false);
+        });
+    }, 90);
 
-    return () => controller.abort();
+    return () => {
+      window.clearTimeout(debounceId);
+      controller.abort();
+    };
   }, [currentFen, useStockfish]);
 
   // 7-Piece Tablebase query when <= 7 pieces remain

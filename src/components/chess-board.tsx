@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from "react";
+import { memo, useMemo, useRef, useState } from "react";
 import { Chess, type PieceSymbol, type Square } from "chess.js";
 import type { BoardArrow, MoveClassification } from "@/types/chess";
 import { formatClassificationGlyph } from "@/services/coach";
@@ -56,7 +56,7 @@ function squareToPercent(sq: string, orientation: "w" | "b"): { x: number; y: nu
   };
 }
 
-export function ChessBoard({
+export const ChessBoard = memo(function ChessBoard({
   fen,
   orientation = "w",
   interactive = true,
@@ -374,9 +374,9 @@ export function ChessBoard({
       )}
     </div>
   );
-}
+});
 
-export function EvalBar({
+export const EvalBar = memo(function EvalBar({
   evalCp,
   mate,
   orientation = "w",
@@ -437,4 +437,4 @@ export function EvalBar({
       </span>
     </div>
   );
-}
+});

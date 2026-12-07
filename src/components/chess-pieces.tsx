@@ -1,3 +1,4 @@
+import { memo } from "react";
 import type { Color, PieceSymbol } from "chess.js";
 
 interface PieceProps {
@@ -6,7 +7,11 @@ interface PieceProps {
   className?: string;
 }
 
-export function ChessPieceSvg({ type, color, className = "w-[82%] h-[82%]" }: PieceProps) {
+export const ChessPieceSvg = memo(function ChessPieceSvg({
+  type,
+  color,
+  className = "w-[82%] h-[82%]",
+}: PieceProps) {
   const isWhite = color === "w";
   const fill = isWhite ? "#f5f5f4" : "#18191f";
   const stroke = isWhite ? "#1c1d22" : "#e5e5e7";
@@ -17,7 +22,6 @@ export function ChessPieceSvg({ type, color, className = "w-[82%] h-[82%]" }: Pi
       viewBox="0 0 45 45"
       className={className}
       aria-hidden="true"
-      style={{ filter: "drop-shadow(0 2px 3px rgba(0,0,0,0.55))" }}
     >
       {type === "p" && (
         <path
@@ -80,4 +84,4 @@ export function ChessPieceSvg({ type, color, className = "w-[82%] h-[82%]" }: Pi
       )}
     </svg>
   );
-}
+});
