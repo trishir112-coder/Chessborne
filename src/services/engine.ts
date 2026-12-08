@@ -11,15 +11,86 @@ export interface AnalyzeOptions {
   signal?: AbortSignal;
 }
 
-export type EngineVariant = "full-mt" | "lite-single" | "initializing";
+export type EngineModelId = "full-mt" | "lite-mt" | "lite-single" | "pst";
+
+export interface EngineModelMeta {
+  id: EngineModelId;
+  label: string;
+  shortLabel: string;
+  multiThreaded: boolean;
+  scriptPath: string | null;
+}
+
+export const ENGINE_MODELS: EngineModelMeta[] = [
+  {
+    id: "full-mt",
+    label: "Stockfish 19 Full · Multi-Thread (~99 MB)",
+    shortLabel: "SF19 Full",
+    multiThreaded: true,
+    scriptPath: "/engine/stockfish-19.js",
+  },
+  {
+    id: "lite-mt",
+    label: "Stockfish 19 Lite · Multi-Thread (~1.7 MB)",
+    shortLabel: "SF19 Lite MT",
+    multiThreaded: true,
+    scriptPath: "/engine/stockfish-19-lite.js",
+  },
+  {
+    id: "lite-single",
+    label: "Stockfish 19 Lite · Single-Thread (~1.8 MB)",
+    shortLabel: "SF19 Lite 1T",
+    multiThreaded: false,
+    scriptPath: "/engine/stockfish-19-lite-single.js",
+  },
+  {
+    id: "pst",
+    label: "Fast Heuristic · Instant PST (0 MB)",
+    shortLabel: "Fast PST",
+    multiThreaded: false,
+    scriptPath: null,
+  },
+];
 
 export interface EngineStatus {
   ready: boolean;
-  variant: EngineVariant;
+  model: EngineModelId;
+  activeVariant: EngineModelId;
   threads: number;
   maxThreads: number;
   crossOriginIsolated: boolean;
   downloadPercent: number | null;
+}
+
+const STORAGE_MODEL_KEY = "chessborne:engine_model:v1";
+const STORAGE_THREADS_KEY = "chessborne:engine_threads:v1";
+
+function loadSavedModel(): EngineModelId {
+  try {
+    const raw = localStorage.getItem(STORAGE_MODEL_KEY);
+    if (raw === "full-mt" || raw === "lite-mt" || raw === "lite-single" || raw === "pst") {
+      return raw;
+    }
+  } catch {
+    // ignore
+  }
+  return "full-mt";
+}
+
+function loadSavedThreads(maxThreads: number): number {
+  const defaultThreads = Math.max(1, Math.min(4, maxThreads > 1 ? maxThreads - 1 : 1));
+  try {
+    const raw = localStorage.getItem(STORAGE_THREADS_KEY);
+    if (raw) {
+      const parsed = parseInt(raw, 10);
+      if (!Number.isNaN(parsed) && parsed >= 1 && parsed <= maxThreads) {
+        return parsed;
+      }
+    }
+  } catch {
+    // ignore
+  }
+  return defaultThreads;
 }
 
 function uciLineToSan(fen: string, pvUci: string[]): string[] {
@@ -87,6 +158,7 @@ class StockfishWorkerManager {
   private readyPromise: Promise<boolean> | null = null;
   private currentMultiPv = 1;
   private currentSkill = 20;
+  private generation = 0;
   private listeners = new Set<(line: string) => void>();
   private statusListeners = new Set<(status: EngineStatus) => void>();
   private queue: Promise<unknown> = Promise.resolve();
@@ -98,11 +170,13 @@ class StockfishWorkerManager {
       typeof SharedArrayBuffer !== "undefined";
     const hw = typeof navigator !== "undefined" ? navigator.hardwareConcurrency || 4 : 4;
     const maxThreads = isolated ? Math.max(1, Math.min(8, hw)) : 1;
-    const defaultThreads = isolated ? Math.max(1, Math.min(4, hw - 1)) : 1;
+    const savedModel = typeof window !== "undefined" ? loadSavedModel() : "full-mt";
+    const savedThreads = typeof window !== "undefined" ? loadSavedThreads(maxThreads) : 1;
     return {
-      ready: false,
-      variant: "initializing",
-      threads: defaultThreads,
+      ready: savedModel === "pst",
+      model: savedModel,
+      activeVariant: savedModel,
+      threads: savedThreads,
       maxThreads,
       crossOriginIsolated: isolated,
       downloadPercent: null,
@@ -128,18 +202,70 @@ class StockfishWorkerManager {
     };
   }
 
+  private terminateWorker() {
+    this.generation++;
+    if (this.worker) {
+      this.worker.terminate();
+      this.worker = null;
+    }
+    this.readyPromise = null;
+    this.currentMultiPv = 1;
+    this.currentSkill = 20;
+    this.listeners.clear();
+  }
+
+  public setModel(model: EngineModelId) {
+    if (model === this.status.model && (model === "pst" || this.worker)) return;
+    try {
+      localStorage.setItem(STORAGE_MODEL_KEY, model);
+    } catch {
+      // ignore
+    }
+
+    this.terminateWorker();
+
+    if (model === "pst") {
+      this.emitStatus({
+        model,
+        activeVariant: "pst",
+        ready: true,
+        downloadPercent: null,
+      });
+      return;
+    }
+
+    this.emitStatus({
+      model,
+      activeVariant: model,
+      ready: false,
+      downloadPercent: null,
+    });
+    void this.ensureWorker();
+  }
+
   public setThreads(count: number) {
     const clamped = Math.max(1, Math.min(this.status.maxThreads, Math.round(count)));
     if (clamped === this.status.threads) return;
+    try {
+      localStorage.setItem(STORAGE_THREADS_KEY, String(clamped));
+    } catch {
+      // ignore
+    }
     this.emitStatus({ threads: clamped });
-    if (this.worker && this.status.variant === "full-mt") {
+    const activeMeta = ENGINE_MODELS.find((m) => m.id === this.status.activeVariant);
+    if (this.worker && activeMeta?.multiThreaded) {
       this.enqueue(async () => {
         this.worker?.postMessage(`setoption name Threads value ${clamped}`);
       });
     }
   }
 
-  private bootWorker(scriptPath: string, variant: "full-mt" | "lite-single", timeoutMs: number): Promise<boolean> {
+  private bootWorker(
+    scriptPath: string,
+    variant: "full-mt" | "lite-mt" | "lite-single",
+    timeoutMs: number,
+    gen: number,
+  ): Promise<boolean> {
     return new Promise<boolean>((resolve) => {
       let settled = false;
       let progressChannel: MessageChannel | null = null;
@@ -153,23 +279,27 @@ class StockfishWorkerManager {
           progressChannel.port1.close();
           progressChannel = null;
         }
-        if (!ok && w) {
+        if ((!ok || gen !== this.generation) && w) {
           w.terminate();
           if (this.worker === w) this.worker = null;
         }
-        resolve(ok);
+        resolve(ok && gen === this.generation);
       };
 
       const timer = window.setTimeout(() => settle(false), timeoutMs);
 
       try {
         w = new Worker(scriptPath);
+        if (gen !== this.generation) {
+          settle(false);
+          return;
+        }
         this.worker = w;
 
-        // Wire WASM streaming progress port for the ~99 MB full engine
         if (variant === "full-mt" && typeof MessageChannel !== "undefined") {
           progressChannel = new MessageChannel();
           progressChannel.port1.onmessage = (ev: MessageEvent) => {
+            if (gen !== this.generation) return;
             const p = ev.data as { percent?: number } | null;
             if (p && typeof p.percent === "number") {
               const pct = Math.min(100, Math.max(0, Math.round(p.percent * 100)));
@@ -180,10 +310,11 @@ class StockfishWorkerManager {
         }
 
         const onMsg = (e: MessageEvent) => {
+          if (gen !== this.generation) return;
           const line = typeof e.data === "string" ? e.data : String(e.data ?? "");
           for (const fn of this.listeners) fn(line);
           if (line.trim() === "uciok") {
-            if (variant === "full-mt") {
+            if (variant !== "lite-single") {
               w?.postMessage(`setoption name Threads value ${this.status.threads}`);
               w?.postMessage("setoption name Hash value 32");
             }
@@ -192,8 +323,7 @@ class StockfishWorkerManager {
           } else if (line.trim() === "readyok") {
             this.emitStatus({
               ready: true,
-              variant,
-              threads: variant === "full-mt" ? this.status.threads : 1,
+              activeVariant: variant,
               downloadPercent: null,
             });
             settle(true);
@@ -213,21 +343,31 @@ class StockfishWorkerManager {
     if (typeof window === "undefined" || typeof Worker === "undefined") {
       return Promise.resolve(false);
     }
+    if (this.status.model === "pst") {
+      return Promise.resolve(false);
+    }
     if (this.readyPromise) return this.readyPromise;
+
+    const gen = this.generation;
+    const requested = this.status.model;
 
     this.readyPromise = (async () => {
       const canMultiThread =
         window.crossOriginIsolated === true && typeof SharedArrayBuffer !== "undefined";
 
-      if (canMultiThread) {
-        // Allow up to 90s for first-time ~99 MB WASM download & compilation
-        const fullOk = await this.bootWorker("/engine/stockfish-19.js", "full-mt", 90000);
-        if (fullOk) return true;
+      if (requested === "full-mt" && canMultiThread) {
+        const ok = await this.bootWorker("/engine/stockfish-19.js", "full-mt", 90000, gen);
+        if (ok || gen !== this.generation) return ok;
       }
 
-      // Automatic fallback to lite single-threaded if COOP/COEP is absent or full WASM fails
+      if ((requested === "lite-mt" || requested === "full-mt") && canMultiThread) {
+        const ok = await this.bootWorker("/engine/stockfish-19-lite.js", "lite-mt", 15000, gen);
+        if (ok || gen !== this.generation) return ok;
+      }
+
+      if (gen !== this.generation) return false;
       this.emitStatus({ downloadPercent: null });
-      return this.bootWorker("/engine/stockfish-19-lite-single.js", "lite-single", 8000);
+      return this.bootWorker("/engine/stockfish-19-lite-single.js", "lite-single", 10000, gen);
     })();
 
     return this.readyPromise;
@@ -254,8 +394,9 @@ class StockfishWorkerManager {
       signal?: AbortSignal;
     },
   ): Promise<PositionAnalysis | null> {
+    const genAtStart = this.generation;
     const ok = await this.ensureWorker();
-    if (!ok || !this.worker) return null;
+    if (!ok || !this.worker || genAtStart !== this.generation) return null;
     if (opts.signal?.aborted) return null;
 
     const worker = this.worker;
@@ -312,7 +453,7 @@ class StockfishWorkerManager {
         if (finished) return;
         finished = true;
         cleanup();
-        if (cancelled) {
+        if (cancelled || genAtStart !== this.generation) {
           resolve(null);
           return;
         }
@@ -324,11 +465,19 @@ class StockfishWorkerManager {
       };
 
       const onAbort = () => {
-        worker.postMessage("stop");
+        try {
+          worker.postMessage("stop");
+        } catch {
+          // ignore
+        }
         finish(true);
       };
 
       const onLine = (raw: string) => {
+        if (genAtStart !== this.generation) {
+          finish(true);
+          return;
+        }
         const line = raw.trim();
         if (line.startsWith("info ")) {
           const parsed = parseInfoLine(line, fen, sideToMove);
@@ -353,7 +502,11 @@ class StockfishWorkerManager {
 
       const hardTimeoutMs = (opts.movetimeMs ?? 2500) + 3500;
       const hardTimer = window.setTimeout(() => {
-        worker.postMessage("stop");
+        try {
+          worker.postMessage("stop");
+        } catch {
+          // ignore
+        }
         finish(false);
       }, hardTimeoutMs);
 
@@ -401,16 +554,16 @@ export function subscribeEngineStatus(fn: (status: EngineStatus) => void): () =>
   return stockfishManager.subscribeStatus(fn);
 }
 
+export function setEngineModel(model: EngineModelId): void {
+  evalCache.clear();
+  stockfishManager.setModel(model);
+}
+
 export function setEngineThreads(count: number): void {
   evalCache.clear();
   stockfishManager.setThreads(count);
 }
 
-/**
- * Unified async position evaluator.
- * Uses Full Stockfish 19 Multi-Threaded WASM when cross-origin isolated,
- * with automatic fallback to Lite Single-Threaded WASM and fast PST evaluator.
- */
 export async function analyzePosition(
   fen: string,
   options: AnalyzeOptions = {},
@@ -424,11 +577,12 @@ export async function analyzePosition(
     signal,
   } = options;
 
-  if (!preferStockfish) {
+  const status = stockfishManager.getStatus();
+  if (!preferStockfish || status.model === "pst") {
     return evaluateFast(fen, multiPv);
   }
 
-  const cacheKey = `${fen}|${multiPv}|${depth}|${movetimeMs ?? ""}`;
+  const cacheKey = `${status.model}:${status.threads}:${fen}|${multiPv}|${depth}|${movetimeMs ?? ""}`;
   const cached = evalCache.get(cacheKey);
   if (cached) {
     return cached;
@@ -461,19 +615,22 @@ export async function playEngineMove(
   skillLevel = 12,
   movetimeMs = 450,
 ): Promise<{ uci: string; san: string } | null> {
-  try {
-    const res = await stockfishManager.enqueue(() =>
-      stockfishManager.runSearch(fen, {
-        multiPv: 1,
-        movetimeMs,
-        skillLevel,
-      }),
-    );
-    if (res?.bestMoveUci && res?.bestMoveSan) {
-      return { uci: res.bestMoveUci, san: res.bestMoveSan };
+  const status = stockfishManager.getStatus();
+  if (status.model !== "pst") {
+    try {
+      const res = await stockfishManager.enqueue(() =>
+        stockfishManager.runSearch(fen, {
+          multiPv: 1,
+          movetimeMs,
+          skillLevel,
+        }),
+      );
+      if (res?.bestMoveUci && res?.bestMoveSan) {
+        return { uci: res.bestMoveUci, san: res.bestMoveSan };
+      }
+    } catch {
+      // Fall back below
     }
-  } catch {
-    // Fall back below
   }
 
   const fast = evaluateFast(fen, 1);

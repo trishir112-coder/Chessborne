@@ -3,9 +3,11 @@ import type { ReviewedGame } from "@/types/chess";
 import { reviewPgnGame } from "@/services/coach";
 import {
   getEngineStatus,
+  setEngineModel as applyEngineModel,
   setEngineThreads,
   subscribeEngineStatus,
   warmupStockfish,
+  type EngineModelId,
   type EngineStatus,
 } from "@/services/engine";
 import { SAMPLE_GAMES } from "@/services/openings";
@@ -35,14 +37,14 @@ interface ChessContextValue {
   boardFen: string;
   setBoardFen: (fen: string) => void;
   useStockfish: boolean;
-  setUseStockfish: (val: boolean) => void;
   stockfishReady: boolean;
   engineStatus: EngineStatus;
+  setEngineModel: (model: EngineModelId) => void;
   setThreads: (threads: number) => void;
   isAnalyzing: boolean;
   analysisProgress: { done: number; total: number } | null;
   analysisError: string | null;
-  runReview: (pgn: string, opts?: { fastFallback?: boolean }) => Promise<ReviewedGame | null>;
+  runReview: (pgn: string, opts?: { fastFallback?: boolean; forceReanalyze?: boolean }) => Promise<ReviewedGame | null>;
   loadSampleAndReview: (sampleId?: string) => Promise<ReviewedGame | null>;
   sendPositionToBoard: (fen: string) => void;
   jumpToReviewPly: (ply: number) => void;
@@ -58,7 +60,6 @@ export function ChessProvider({ children }: { children: React.ReactNode }) {
   const [boardFen, setBoardFen] = useState<string>(
     "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
   );
-  const [useStockfish, setUseStockfish] = useState<boolean>(true);
   const [engineStatus, setEngineStatus] = useState<EngineStatus>(() => getEngineStatus());
   const [isAnalyzing, setIsAnalyzing] = useState<boolean>(false);
   const [analysisProgress, setAnalysisProgress] = useState<{ done: number; total: number } | null>(null);
@@ -78,22 +79,25 @@ export function ChessProvider({ children }: { children: React.ReactNode }) {
     }
   }, [savedGames]);
 
+  const useStockfish = engineStatus.model !== "pst";
+
   const runReview = useCallback(
     async (
       pgn: string,
-      opts: { fastFallback?: boolean } = {},
+      opts: { fastFallback?: boolean; forceReanalyze?: boolean } = {},
     ): Promise<ReviewedGame | null> => {
-      const { fastFallback = false } = opts;
+      const { fastFallback = false, forceReanalyze = false } = opts;
       const trimmed = pgn.trim();
       setAnalysisError(null);
 
-      // Return instantly if this exact PGN was already analyzed in session/storage
-      const cached = savedGames.find((g) => g.pgn.trim() === trimmed);
-      if (cached && !fastFallback) {
-        setReviewedGame(cached);
-        setActivePly(cached.moves.length);
-        setPgnInput(pgn);
-        return cached;
+      if (!forceReanalyze && !fastFallback) {
+        const cached = savedGames.find((g) => g.pgn.trim() === trimmed);
+        if (cached) {
+          setReviewedGame(cached);
+          setActivePly(cached.moves.length);
+          setPgnInput(pgn);
+          return cached;
+        }
       }
 
       setIsAnalyzing(true);
@@ -154,9 +158,9 @@ export function ChessProvider({ children }: { children: React.ReactNode }) {
         boardFen,
         setBoardFen,
         useStockfish,
-        setUseStockfish,
         stockfishReady: engineStatus.ready,
         engineStatus,
+        setEngineModel: applyEngineModel,
         setThreads: setEngineThreads,
         isAnalyzing,
         analysisProgress,

@@ -7,13 +7,13 @@ import {
   ChevronLast,
   ChevronLeft,
   ChevronRight,
-  Cpu,
   RotateCcw,
   Send,
   Sparkles,
   TrendingUp,
 } from "lucide-react";
 import { ChessBoard, EvalBar } from "@/components/chess-board";
+import { EngineControls } from "@/components/engine-controls";
 import { useChess } from "@/context/chess-context";
 import {
   formatClassificationGlyph,
@@ -55,10 +55,6 @@ export function ReviewPage() {
     reviewedGame,
     activePly,
     setActivePly,
-    useStockfish,
-    setUseStockfish,
-    stockfishReady,
-    engineStatus,
     isAnalyzing,
     analysisProgress,
     analysisError,
@@ -225,31 +221,7 @@ export function ReviewPage() {
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          {/* Engine toggle */}
-          <button
-            type="button"
-            onClick={() => setUseStockfish(!useStockfish)}
-            className={cn(
-              "inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1.5 font-mono text-[11px] transition",
-              useStockfish
-                ? "border-[#ffb347]/40 bg-[#ffb347]/12 text-[#ffb347]"
-                : "border-white/10 bg-white/[0.04] text-[#9c9c9d]",
-            )}
-            title="Toggle Stockfish 19 Lite WASM vs Fast PST Evaluator"
-          >
-            <Cpu className="size-3.5" />
-            {useStockfish
-              ? stockfishReady
-                ? engineStatus.variant === "full-mt"
-                  ? `Stockfish 19 · ${engineStatus.threads}T`
-                  : "Stockfish 19 Lite"
-                : engineStatus.downloadPercent !== null
-                  ? `Downloading SF19 (${engineStatus.downloadPercent}%)`
-                  : "SF19 Initializing"
-              : "Fast Heuristic"}
-          </button>
-        </div>
+        <EngineControls />
       </div>
 
       {/* Main workspace grid */}
@@ -628,7 +600,7 @@ export function ReviewPage() {
               <button
                 type="button"
                 disabled={isAnalyzing}
-                onClick={() => runReview(pgnInput)}
+                onClick={() => runReview(pgnInput, { forceReanalyze: true })}
                 className="keycap-cta cursor-pointer px-4 py-2 disabled:opacity-60"
               >
                 {isAnalyzing && analysisProgress

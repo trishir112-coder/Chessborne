@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { ChessBoard, EvalBar } from "@/components/chess-board";
 import { BoardEditorModal } from "@/components/board-editor-modal";
+import { EngineControls } from "@/components/engine-controls";
 import { useChess } from "@/context/chess-context";
 import { analyzePosition, playEngineMove } from "@/services/engine";
 import { detectOpening } from "@/services/openings";
@@ -47,10 +48,7 @@ export function BoardPage() {
     setBoardFen,
     savedGames,
     useStockfish,
-    setUseStockfish,
-    stockfishReady,
     engineStatus,
-    setThreads,
   } = useChess();
 
   const [history, setHistory] = useState<HistoryNode[]>(() => [
@@ -157,7 +155,7 @@ export function BoardPage() {
       window.clearTimeout(debounceId);
       controller.abort();
     };
-  }, [currentFen, useStockfish]);
+  }, [currentFen, useStockfish, engineStatus.model, engineStatus.threads]);
 
   // 7-Piece Tablebase query when <= 7 pieces remain
   useEffect(() => {
@@ -336,45 +334,7 @@ export function BoardPage() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          {useStockfish && engineStatus.variant === "full-mt" && engineStatus.maxThreads > 1 && (
-            <label className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 font-mono text-[11px] text-[#d4d4d6]">
-              <span>Threads</span>
-              <select
-                value={engineStatus.threads}
-                onChange={(e) => setThreads(parseInt(e.target.value, 10))}
-                className="bg-transparent text-[#ffb347] outline-none"
-                aria-label="Stockfish thread count"
-              >
-                {Array.from({ length: engineStatus.maxThreads }, (_, i) => i + 1).map((n) => (
-                  <option key={n} value={n} className="bg-[#0d0e13] text-white">
-                    {n}
-                  </option>
-                ))}
-              </select>
-            </label>
-          )}
-
-          <button
-            type="button"
-            onClick={() => setUseStockfish(!useStockfish)}
-            className={cn(
-              "inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1.5 font-mono text-[11px] transition",
-              useStockfish
-                ? "border-[#ffb347]/45 bg-[#ffb347]/12 text-[#ffb347]"
-                : "border-white/10 bg-white/[0.04] text-[#9c9c9d]",
-            )}
-          >
-            <Cpu className="size-3.5" />
-            {useStockfish
-              ? stockfishReady
-                ? engineStatus.variant === "full-mt"
-                  ? `Stockfish 19 (${engineStatus.threads}T) · d${analysis.depth}`
-                  : `SF19 Lite · d${analysis.depth}`
-                : engineStatus.downloadPercent !== null
-                  ? `Downloading SF19 (${engineStatus.downloadPercent}%)`
-                  : "Loading SF19..."
-              : "PST Heuristic"}
-          </button>
+          <EngineControls depth={analysis.depth} />
 
           <button
             type="button"
@@ -593,7 +553,13 @@ export function BoardPage() {
                 <div className="flex items-center justify-between font-mono text-[11px] text-[#9c9c9d]">
                   <span>
                     {analysis.source === "stockfish"
-                      ? `${engineStatus.variant === "full-mt" ? `Stockfish 19 Full NNUE (${engineStatus.threads} Threads)` : "Stockfish 19 Lite NNUE"} · Depth ${analysis.depth}`
+                      ? `${
+                          engineStatus.activeVariant === "full-mt"
+                            ? `Stockfish 19 Full NNUE (${engineStatus.threads}T)`
+                            : engineStatus.activeVariant === "lite-mt"
+                              ? `Stockfish 19 Lite NNUE (${engineStatus.threads}T)`
+                              : "Stockfish 19 Lite (1T)"
+                        } · Depth ${analysis.depth}`
                       : "Instant PST Heuristic"}
                   </span>
                   <span>{searching ? "Calculating..." : "Ready"}</span>
