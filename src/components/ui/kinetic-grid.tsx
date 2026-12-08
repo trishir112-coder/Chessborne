@@ -31,10 +31,10 @@ const LERP_SPEED = 0.09;
 const NODE_BASE_RADIUS = 1.4;
 const NODE_ACTIVE_RADIUS = 3.0;
 
-const VIOLET: RGBA = { r: 139, g: 92, b: 246, a: 0.06 }; // #8B5CF6 at ultra-subtle rest
-const VIOLET_GLOW: RGBA = { r: 139, g: 92, b: 246, a: 0.72 }; // #8B5CF6
-const CYAN_GLOW: RGBA = { r: 6, g: 182, b: 212, a: 0.92 }; // #06B6D4
-const NODE_BASE: RGBA = { r: 139, g: 92, b: 246, a: 0.14 };
+const VIOLET: RGBA = { r: 139, g: 92, b: 246, a: 0.14 }; // #8B5CF6 visible along side margins
+const VIOLET_GLOW: RGBA = { r: 139, g: 92, b: 246, a: 0.78 }; // #8B5CF6
+const CYAN_GLOW: RGBA = { r: 6, g: 182, b: 212, a: 0.94 }; // #06B6D4
+const NODE_BASE: RGBA = { r: 139, g: 92, b: 246, a: 0.24 };
 
 function lerpN(a: number, b: number, t: number) {
   return a + (b - a) * t;
@@ -314,17 +314,20 @@ export function KineticGrid({ className }: { className?: string }) {
     };
   }, [animate]);
 
+  const horizontalMask =
+    "linear-gradient(to right, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 1) max(0px, calc(50% - 680px)), rgba(0, 0, 0, 0) max(0px, calc(50% - 540px)), rgba(0, 0, 0, 0) min(100%, calc(50% + 540px)), rgba(0, 0, 0, 1) min(100%, calc(50% + 680px)), rgba(0, 0, 0, 1) 100%)";
+
   return (
     <canvas
       ref={canvasRef}
       aria-hidden="true"
       className={cn(
-        "pointer-events-none absolute inset-0 z-0 h-full w-full bg-transparent",
+        "pointer-events-none fixed inset-0 z-0 h-screen w-screen bg-transparent",
         className,
       )}
       style={{
-        WebkitMaskImage: "linear-gradient(to bottom, black 68%, transparent 100%)",
-        maskImage: "linear-gradient(to bottom, black 68%, transparent 100%)",
+        WebkitMaskImage: horizontalMask,
+        maskImage: horizontalMask,
       }}
     />
   );

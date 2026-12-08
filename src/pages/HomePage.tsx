@@ -35,10 +35,11 @@ export function HomePage() {
   };
 
   return (
-    <main className="relative z-10 flex flex-col">
-      {/* Tool-First Hero Section with Transparent KineticGrid Behind Hero */}
-      <section className="relative w-full overflow-hidden">
-        <KineticGrid />
+    <main className="relative flex flex-col">
+      <KineticGrid />
+
+      {/* Tool-First Hero Section */}
+      <section className="relative z-10 w-full">
 
         <div className="relative z-10 mx-auto flex w-full max-w-6xl flex-col items-center px-6 pb-8 pt-32 text-center sm:pt-36">
           <h1 className="synapse-enter-1 font-serif text-6xl font-normal leading-[0.92] tracking-[-0.03em] text-white sm:text-7xl lg:text-8xl">
@@ -143,7 +144,7 @@ export function HomePage() {
       {/* Asymmetric Bento Grid */}
       <section
         aria-label="Analysis Workspaces"
-        className="mx-auto grid w-full max-w-6xl grid-cols-1 gap-6 px-6 pb-16 pt-6 lg:grid-cols-12"
+        className="relative z-10 mx-auto grid w-full max-w-6xl grid-cols-1 gap-6 px-6 pb-16 pt-6 lg:grid-cols-12"
       >
         <div className="lg:col-span-7 lg:row-span-2">
           <NotchedProjectCard
