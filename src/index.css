@@ -126,27 +126,6 @@ pre,
   pointer-events: none;
 }
 
-/* Floating Ambient Orbs */
-@keyframes synapse-orb-float {
-  0%,
-  100% {
-    transform: translate3d(0, 0, 0) scale(1);
-  }
-  50% {
-    transform: translate3d(0, -20px, 0) scale(1.05);
-  }
-}
-
-.synapse-orb-1 {
-  animation: synapse-orb-float 9s ease-in-out infinite;
-}
-.synapse-orb-2 {
-  animation: synapse-orb-float 12s ease-in-out -3s infinite;
-}
-.synapse-orb-3 {
-  animation: synapse-orb-float 15s ease-in-out -6s infinite;
-}
-
 /* Staggered Hero Entrance */
 @keyframes synapse-enter {
   0% {
@@ -190,9 +169,6 @@ pre,
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .synapse-orb-1,
-  .synapse-orb-2,
-  .synapse-orb-3,
   .synapse-text-shimmer,
   .shiny-border-wrap::before,
   .synapse-ticker-track {

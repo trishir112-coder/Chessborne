@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { ArrowRight, FileText } from "lucide-react";
 import { ChesscomImporter } from "@/components/chesscom-importer";
 import { MetricsTicker } from "@/components/metrics-ticker";
+import { KineticGrid } from "@/components/ui/kinetic-grid";
 import { NotchedProjectCard } from "@/components/ui/notched-project-card";
 import { ShinyBorderButton } from "@/components/ui/shiny-border-button";
 import { useChess } from "@/context/chess-context";
@@ -36,9 +37,12 @@ export function HomePage() {
 
   return (
     <main className="relative z-10 flex flex-col">
-      {/* Tool-First Hero Section */}
-      <section className="mx-auto flex w-full max-w-6xl flex-col items-center px-6 pb-12 pt-32 text-center sm:pt-36">
-        <h1 className="synapse-enter-1 font-serif text-6xl font-normal leading-[0.92] tracking-[-0.03em] text-white sm:text-7xl lg:text-8xl">
+      {/* Tool-First Hero Section with Transparent KineticGrid Behind Hero */}
+      <section className="relative w-full overflow-hidden">
+        <KineticGrid />
+
+        <div className="relative z-10 mx-auto flex w-full max-w-6xl flex-col items-center px-6 pb-12 pt-32 text-center sm:pt-36">
+          <h1 className="synapse-enter-1 font-serif text-6xl font-normal leading-[0.92] tracking-[-0.03em] text-white sm:text-7xl lg:text-8xl">
           Every move,
           <br />
           sharply <span className="synapse-text-shimmer">understood.</span>
@@ -135,6 +139,7 @@ export function HomePage() {
           <span>Or load a Grandmaster game</span>
           <ArrowRight className="size-3.5" />
         </button>
+        </div>
       </section>
 
       {/* Full-Width Infinite Metrics Ticker */}
