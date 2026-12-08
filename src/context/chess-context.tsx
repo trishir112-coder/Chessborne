@@ -1,7 +1,13 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from "react";
 import type { ReviewedGame } from "@/types/chess";
 import { reviewPgnGame } from "@/services/coach";
-import { warmupStockfish } from "@/services/engine";
+import {
+  getEngineStatus,
+  setEngineThreads,
+  subscribeEngineStatus,
+  warmupStockfish,
+  type EngineStatus,
+} from "@/services/engine";
 import { SAMPLE_GAMES } from "@/services/openings";
 
 const STORAGE_GAMES_KEY = "chessborne:saved_games:v1";
@@ -31,6 +37,8 @@ interface ChessContextValue {
   useStockfish: boolean;
   setUseStockfish: (val: boolean) => void;
   stockfishReady: boolean;
+  engineStatus: EngineStatus;
+  setThreads: (threads: number) => void;
   isAnalyzing: boolean;
   analysisProgress: { done: number; total: number } | null;
   analysisError: string | null;
@@ -51,13 +59,15 @@ export function ChessProvider({ children }: { children: React.ReactNode }) {
     "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
   );
   const [useStockfish, setUseStockfish] = useState<boolean>(true);
-  const [stockfishReady, setStockfishReady] = useState<boolean>(false);
+  const [engineStatus, setEngineStatus] = useState<EngineStatus>(() => getEngineStatus());
   const [isAnalyzing, setIsAnalyzing] = useState<boolean>(false);
   const [analysisProgress, setAnalysisProgress] = useState<{ done: number; total: number } | null>(null);
   const [analysisError, setAnalysisError] = useState<string | null>(null);
 
   useEffect(() => {
-    warmupStockfish().then((ok) => setStockfishReady(ok));
+    const unsub = subscribeEngineStatus(setEngineStatus);
+    warmupStockfish();
+    return unsub;
   }, []);
 
   useEffect(() => {
@@ -145,7 +155,9 @@ export function ChessProvider({ children }: { children: React.ReactNode }) {
         setBoardFen,
         useStockfish,
         setUseStockfish,
-        stockfishReady,
+        stockfishReady: engineStatus.ready,
+        engineStatus,
+        setThreads: setEngineThreads,
         isAnalyzing,
         analysisProgress,
         analysisError,

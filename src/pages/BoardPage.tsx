@@ -42,8 +42,16 @@ interface HistoryNode {
 }
 
 export function BoardPage() {
-  const { boardFen, setBoardFen, savedGames, useStockfish, setUseStockfish, stockfishReady } =
-    useChess();
+  const {
+    boardFen,
+    setBoardFen,
+    savedGames,
+    useStockfish,
+    setUseStockfish,
+    stockfishReady,
+    engineStatus,
+    setThreads,
+  } = useChess();
 
   const [history, setHistory] = useState<HistoryNode[]>(() => [
     { fen: boardFen, san: null, uci: null },
@@ -328,6 +336,24 @@ export function BoardPage() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          {useStockfish && engineStatus.variant === "full-mt" && engineStatus.maxThreads > 1 && (
+            <label className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 font-mono text-[11px] text-[#d4d4d6]">
+              <span>Threads</span>
+              <select
+                value={engineStatus.threads}
+                onChange={(e) => setThreads(parseInt(e.target.value, 10))}
+                className="bg-transparent text-[#ffb347] outline-none"
+                aria-label="Stockfish thread count"
+              >
+                {Array.from({ length: engineStatus.maxThreads }, (_, i) => i + 1).map((n) => (
+                  <option key={n} value={n} className="bg-[#0d0e13] text-white">
+                    {n}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+
           <button
             type="button"
             onClick={() => setUseStockfish(!useStockfish)}
@@ -341,8 +367,12 @@ export function BoardPage() {
             <Cpu className="size-3.5" />
             {useStockfish
               ? stockfishReady
-                ? `Stockfish 19 Lite · d${analysis.depth}`
-                : "Loading SF19..."
+                ? engineStatus.variant === "full-mt"
+                  ? `Stockfish 19 (${engineStatus.threads}T) · d${analysis.depth}`
+                  : `SF19 Lite · d${analysis.depth}`
+                : engineStatus.downloadPercent !== null
+                  ? `Downloading SF19 (${engineStatus.downloadPercent}%)`
+                  : "Loading SF19..."
               : "PST Heuristic"}
           </button>
 
@@ -563,7 +593,7 @@ export function BoardPage() {
                 <div className="flex items-center justify-between font-mono text-[11px] text-[#9c9c9d]">
                   <span>
                     {analysis.source === "stockfish"
-                      ? `Stockfish 19 Lite NNUE · Depth ${analysis.depth}`
+                      ? `${engineStatus.variant === "full-mt" ? `Stockfish 19 Full NNUE (${engineStatus.threads} Threads)` : "Stockfish 19 Lite NNUE"} · Depth ${analysis.depth}`
                       : "Instant PST Heuristic"}
                   </span>
                   <span>{searching ? "Calculating..." : "Ready"}</span>

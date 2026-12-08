@@ -58,6 +58,7 @@ export function ReviewPage() {
     useStockfish,
     setUseStockfish,
     stockfishReady,
+    engineStatus,
     isAnalyzing,
     analysisProgress,
     analysisError,
@@ -240,8 +241,12 @@ export function ReviewPage() {
             <Cpu className="size-3.5" />
             {useStockfish
               ? stockfishReady
-                ? "Stockfish 19 Lite"
-                : "SF19 Initializing"
+                ? engineStatus.variant === "full-mt"
+                  ? `Stockfish 19 · ${engineStatus.threads}T`
+                  : "Stockfish 19 Lite"
+                : engineStatus.downloadPercent !== null
+                  ? `Downloading SF19 (${engineStatus.downloadPercent}%)`
+                  : "SF19 Initializing"
               : "Fast Heuristic"}
           </button>
         </div>

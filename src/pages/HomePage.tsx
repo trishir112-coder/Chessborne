@@ -31,7 +31,7 @@ export function HomePage() {
           className="mt-5 max-w-[640px] text-[#9c9c9d]"
           style={{ fontSize: "18px", fontWeight: 400, letterSpacing: "0.2px", lineHeight: 1.55 }}
         >
-          Free, instant game review, Stockfish 19 Lite evaluation lines, 7-piece tablebases, and
+          Free, instant game review, Stockfish 19 evaluation lines, 7-piece tablebases, and
           opening breakdowns—running directly in your browser.
         </p>
       </section>

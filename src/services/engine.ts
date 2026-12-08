@@ -11,6 +11,17 @@ export interface AnalyzeOptions {
   signal?: AbortSignal;
 }
 
+export type EngineVariant = "full-mt" | "lite-single" | "initializing";
+
+export interface EngineStatus {
+  ready: boolean;
+  variant: EngineVariant;
+  threads: number;
+  maxThreads: number;
+  crossOriginIsolated: boolean;
+  downloadPercent: number | null;
+}
+
 function uciLineToSan(fen: string, pvUci: string[]): string[] {
   const chess = new Chess(fen);
   const sans: string[] = [];
@@ -77,7 +88,126 @@ class StockfishWorkerManager {
   private currentMultiPv = 1;
   private currentSkill = 20;
   private listeners = new Set<(line: string) => void>();
+  private statusListeners = new Set<(status: EngineStatus) => void>();
   private queue: Promise<unknown> = Promise.resolve();
+
+  private status: EngineStatus = (() => {
+    const isolated =
+      typeof window !== "undefined" &&
+      window.crossOriginIsolated === true &&
+      typeof SharedArrayBuffer !== "undefined";
+    const hw = typeof navigator !== "undefined" ? navigator.hardwareConcurrency || 4 : 4;
+    const maxThreads = isolated ? Math.max(1, Math.min(8, hw)) : 1;
+    const defaultThreads = isolated ? Math.max(1, Math.min(4, hw - 1)) : 1;
+    return {
+      ready: false,
+      variant: "initializing",
+      threads: defaultThreads,
+      maxThreads,
+      crossOriginIsolated: isolated,
+      downloadPercent: null,
+    };
+  })();
+
+  private emitStatus(patch: Partial<EngineStatus>) {
+    this.status = { ...this.status, ...patch };
+    for (const fn of this.statusListeners) {
+      fn(this.status);
+    }
+  }
+
+  public getStatus(): EngineStatus {
+    return this.status;
+  }
+
+  public subscribeStatus(fn: (status: EngineStatus) => void): () => void {
+    this.statusListeners.add(fn);
+    fn(this.status);
+    return () => {
+      this.statusListeners.delete(fn);
+    };
+  }
+
+  public setThreads(count: number) {
+    const clamped = Math.max(1, Math.min(this.status.maxThreads, Math.round(count)));
+    if (clamped === this.status.threads) return;
+    this.emitStatus({ threads: clamped });
+    if (this.worker && this.status.variant === "full-mt") {
+      this.enqueue(async () => {
+        this.worker?.postMessage(`setoption name Threads value ${clamped}`);
+      });
+    }
+  }
+
+  private bootWorker(scriptPath: string, variant: "full-mt" | "lite-single", timeoutMs: number): Promise<boolean> {
+    return new Promise<boolean>((resolve) => {
+      let settled = false;
+      let progressChannel: MessageChannel | null = null;
+      let w: Worker | null = null;
+
+      const settle = (ok: boolean) => {
+        if (settled) return;
+        settled = true;
+        window.clearTimeout(timer);
+        if (progressChannel) {
+          progressChannel.port1.close();
+          progressChannel = null;
+        }
+        if (!ok && w) {
+          w.terminate();
+          if (this.worker === w) this.worker = null;
+        }
+        resolve(ok);
+      };
+
+      const timer = window.setTimeout(() => settle(false), timeoutMs);
+
+      try {
+        w = new Worker(scriptPath);
+        this.worker = w;
+
+        // Wire WASM streaming progress port for the ~99 MB full engine
+        if (variant === "full-mt" && typeof MessageChannel !== "undefined") {
+          progressChannel = new MessageChannel();
+          progressChannel.port1.onmessage = (ev: MessageEvent) => {
+            const p = ev.data as { percent?: number } | null;
+            if (p && typeof p.percent === "number") {
+              const pct = Math.min(100, Math.max(0, Math.round(p.percent * 100)));
+              this.emitStatus({ downloadPercent: pct >= 100 ? null : pct });
+            }
+          };
+          w.postMessage({ progressPort: progressChannel.port2 }, [progressChannel.port2]);
+        }
+
+        const onMsg = (e: MessageEvent) => {
+          const line = typeof e.data === "string" ? e.data : String(e.data ?? "");
+          for (const fn of this.listeners) fn(line);
+          if (line.trim() === "uciok") {
+            if (variant === "full-mt") {
+              w?.postMessage(`setoption name Threads value ${this.status.threads}`);
+              w?.postMessage("setoption name Hash value 32");
+            }
+            w?.postMessage("setoption name UCI_ShowWDL value true");
+            w?.postMessage("isready");
+          } else if (line.trim() === "readyok") {
+            this.emitStatus({
+              ready: true,
+              variant,
+              threads: variant === "full-mt" ? this.status.threads : 1,
+              downloadPercent: null,
+            });
+            settle(true);
+          }
+        };
+
+        w.addEventListener("message", onMsg);
+        w.addEventListener("error", () => settle(false));
+        w.postMessage("uci");
+      } catch {
+        settle(false);
+      }
+    });
+  }
 
   private ensureWorker(): Promise<boolean> {
     if (typeof window === "undefined" || typeof Worker === "undefined") {
@@ -85,37 +215,20 @@ class StockfishWorkerManager {
     }
     if (this.readyPromise) return this.readyPromise;
 
-    this.readyPromise = new Promise<boolean>((resolve) => {
-      try {
-        const w = new Worker("/engine/stockfish-19-lite-single.js");
-        this.worker = w;
-        const timeout = window.setTimeout(() => {
-          resolve(false);
-        }, 6000);
+    this.readyPromise = (async () => {
+      const canMultiThread =
+        window.crossOriginIsolated === true && typeof SharedArrayBuffer !== "undefined";
 
-        const onMsg = (e: MessageEvent) => {
-          const line = typeof e.data === "string" ? e.data : String(e.data ?? "");
-          for (const fn of this.listeners) fn(line);
-          if (line.trim() === "uciok") {
-            w.postMessage("setoption name UCI_ShowWDL value true");
-            w.postMessage("isready");
-          } else if (line.trim() === "readyok") {
-            window.clearTimeout(timeout);
-            resolve(true);
-          }
-        };
-
-        w.addEventListener("message", onMsg);
-        w.addEventListener("error", () => {
-          window.clearTimeout(timeout);
-          this.worker = null;
-          resolve(false);
-        });
-        w.postMessage("uci");
-      } catch {
-        resolve(false);
+      if (canMultiThread) {
+        // Allow up to 90s for first-time ~99 MB WASM download & compilation
+        const fullOk = await this.bootWorker("/engine/stockfish-19.js", "full-mt", 90000);
+        if (fullOk) return true;
       }
-    });
+
+      // Automatic fallback to lite single-threaded if COOP/COEP is absent or full WASM fails
+      this.emitStatus({ downloadPercent: null });
+      return this.bootWorker("/engine/stockfish-19-lite-single.js", "lite-single", 8000);
+    })();
 
     return this.readyPromise;
   }
@@ -132,7 +245,14 @@ class StockfishWorkerManager {
 
   public async runSearch(
     fen: string,
-    opts: { depth?: number; multiPv?: number; movetimeMs?: number; skillLevel?: number; onProgress?: (partial: PositionAnalysis) => void; signal?: AbortSignal },
+    opts: {
+      depth?: number;
+      multiPv?: number;
+      movetimeMs?: number;
+      skillLevel?: number;
+      onProgress?: (partial: PositionAnalysis) => void;
+      signal?: AbortSignal;
+    },
   ): Promise<PositionAnalysis | null> {
     const ok = await this.ensureWorker();
     if (!ok || !this.worker) return null;
@@ -173,7 +293,8 @@ class StockfishWorkerManager {
               : -10000 - top.mate * 10
             : top.scoreCp ?? 0
           : 0;
-        const bestSan = top?.pvSan[0] ?? (fallbackMove ? uciLineToSan(fen, [fallbackMove])[0] ?? null : null);
+        const bestSan =
+          top?.pvSan[0] ?? (fallbackMove ? uciLineToSan(fen, [fallbackMove])[0] ?? null : null);
 
         return {
           fen,
@@ -272,10 +393,23 @@ export async function warmupStockfish(): Promise<boolean> {
   return stockfishManager.warmup();
 }
 
+export function getEngineStatus(): EngineStatus {
+  return stockfishManager.getStatus();
+}
+
+export function subscribeEngineStatus(fn: (status: EngineStatus) => void): () => void {
+  return stockfishManager.subscribeStatus(fn);
+}
+
+export function setEngineThreads(count: number): void {
+  evalCache.clear();
+  stockfishManager.setThreads(count);
+}
+
 /**
  * Unified async position evaluator.
- * Uses Stockfish 19 Lite (single-threaded WASM Web Worker) when enabled,
- * with caching and instant deterministic PST fallback if disabled or unavailable.
+ * Uses Full Stockfish 19 Multi-Threaded WASM when cross-origin isolated,
+ * with automatic fallback to Lite Single-Threaded WASM and fast PST evaluator.
  */
 export async function analyzePosition(
   fen: string,
