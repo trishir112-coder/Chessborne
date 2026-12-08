@@ -142,58 +142,63 @@ export function HomePage() {
       </section>
 
       {/* Asymmetric Bento Grid */}
-      <section
-        aria-label="Analysis Workspaces"
-        className="relative z-10 mx-auto grid w-full max-w-6xl grid-cols-1 gap-6 px-6 pb-16 pt-6 lg:grid-cols-12"
-      >
-        <div className="lg:col-span-7 lg:row-span-2">
-          <NotchedProjectCard
-            href="/review"
-            badge="PGN & CHESS.COM IMPORT"
-            title="Instant Game Review"
-            description="Import Chess.com games in one click or paste any PGN for move-by-move accuracy, blunder checks, and estimated game ratings."
-            image="/images/card-review.svg"
-            imageAlt="Instant Game Review accuracy curve and move classification preview"
-            tags={["1-Click Import", "Accuracy %", "Blunder Check", "Est. Elo"]}
-            coverClassName="aspect-[4/3] lg:aspect-auto lg:h-full lg:min-h-[380px]"
-            monochrome={true}
-            accent="#8B5CF6"
-            accentForeground="#ffffff"
+      <section aria-label="Analysis Workspaces" className="relative z-10 w-full px-6 pb-16 pt-6">
+        <div className="relative mx-auto grid w-full max-w-6xl grid-cols-1 gap-6 lg:grid-cols-12">
+          {/* Dark feathered shield strictly behind the 3 Bento cards container */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 z-0 rounded-3xl bg-[#030303] shadow-[0_0_50px_18px_#030303]"
           />
-        </div>
 
-        <div className="lg:col-span-5">
-          <NotchedProjectCard
-            href="/board"
-            badge="LIVE ENGINE"
-            title="Analysis Board"
-            description="Play out what-if variations on an interactive board with a live evaluation bar and top engine lines."
-            image="/images/card-board.svg"
-            imageAlt="Interactive Analysis Board with knight vectors and Stockfish evaluation bar"
-            tags={["Stockfish", "Eval Bar", "Top Lines"]}
-            coverClassName="aspect-[16/10]"
-            compact={true}
-            monochrome={true}
-            accent="#8B5CF6"
-            accentForeground="#ffffff"
-          />
-        </div>
+          <div className="relative z-10 lg:col-span-7 lg:row-span-2">
+            <NotchedProjectCard
+              href="/review"
+              badge="PGN & CHESS.COM IMPORT"
+              title="Instant Game Review"
+              description="Import Chess.com games in one click or paste any PGN for move-by-move accuracy, blunder checks, and estimated game ratings."
+              image="/images/card-review.svg"
+              imageAlt="Instant Game Review accuracy curve and move classification preview"
+              tags={["1-Click Import", "Accuracy %", "Blunder Check", "Est. Elo"]}
+              coverClassName="aspect-[4/3] lg:aspect-auto lg:h-full lg:min-h-[380px]"
+              monochrome={true}
+              accent="#8B5CF6"
+              accentForeground="#ffffff"
+            />
+          </div>
 
-        <div className="lg:col-span-5">
-          <NotchedProjectCard
-            href="/insights"
-            badge="INSIGHTS"
-            title="Phase & Mistake Breakdown"
-            description="Isolate where your advantage slips across the opening, middlegame, and endgame."
-            image="/images/card-insights.svg"
-            imageAlt="Phase and evaluation swing graph across opening, middlegame, and endgame"
-            tags={["Opening Book", "Turning Points", "Phase Stats"]}
-            coverClassName="aspect-[16/10]"
-            compact={true}
-            monochrome={true}
-            accent="#8B5CF6"
-            accentForeground="#ffffff"
-          />
+          <div className="relative z-10 lg:col-span-5">
+            <NotchedProjectCard
+              href="/board"
+              badge="LIVE ENGINE"
+              title="Analysis Board"
+              description="Play out what-if variations on an interactive board with a live evaluation bar and top engine lines."
+              image="/images/card-board.svg"
+              imageAlt="Interactive Analysis Board with knight vectors and Stockfish evaluation bar"
+              tags={["Stockfish", "Eval Bar", "Top Lines"]}
+              coverClassName="aspect-[16/10]"
+              compact={true}
+              monochrome={true}
+              accent="#8B5CF6"
+              accentForeground="#ffffff"
+            />
+          </div>
+
+          <div className="relative z-10 lg:col-span-5">
+            <NotchedProjectCard
+              href="/insights"
+              badge="INSIGHTS"
+              title="Phase & Mistake Breakdown"
+              description="Isolate where your advantage slips across the opening, middlegame, and endgame."
+              image="/images/card-insights.svg"
+              imageAlt="Phase and evaluation swing graph across opening, middlegame, and endgame"
+              tags={["Opening Book", "Turning Points", "Phase Stats"]}
+              coverClassName="aspect-[16/10]"
+              compact={true}
+              monochrome={true}
+              accent="#8B5CF6"
+              accentForeground="#ffffff"
+            />
+          </div>
         </div>
       </section>
     </main>

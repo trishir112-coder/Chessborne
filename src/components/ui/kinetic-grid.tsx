@@ -314,9 +314,6 @@ export function KineticGrid({ className }: { className?: string }) {
     };
   }, [animate]);
 
-  const horizontalMask =
-    "linear-gradient(to right, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 1) max(0px, calc(50% - 680px)), rgba(0, 0, 0, 0) max(0px, calc(50% - 540px)), rgba(0, 0, 0, 0) min(100%, calc(50% + 540px)), rgba(0, 0, 0, 1) min(100%, calc(50% + 680px)), rgba(0, 0, 0, 1) 100%)";
-
   return (
     <canvas
       ref={canvasRef}
@@ -325,10 +322,6 @@ export function KineticGrid({ className }: { className?: string }) {
         "pointer-events-none fixed inset-0 z-0 h-screen w-screen bg-transparent",
         className,
       )}
-      style={{
-        WebkitMaskImage: horizontalMask,
-        maskImage: horizontalMask,
-      }}
     />
   );
 }
