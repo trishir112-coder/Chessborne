@@ -13,6 +13,7 @@ import {
   TrendingUp,
 } from "lucide-react";
 import { ChessBoard, EvalBar } from "@/components/chess-board";
+import { ChesscomImporter } from "@/components/chesscom-importer";
 import { EngineControls } from "@/components/engine-controls";
 import { useChess } from "@/context/chess-context";
 import {
@@ -55,6 +56,7 @@ export function ReviewPage() {
     reviewedGame,
     activePly,
     setActivePly,
+    reviewOrientation,
     isAnalyzing,
     analysisProgress,
     analysisError,
@@ -63,17 +65,23 @@ export function ReviewPage() {
     sendPositionToBoard,
   } = useChess();
 
-  const [orientation, setOrientation] = useState<"w" | "b">("w");
+  const [orientation, setOrientation] = useState<"w" | "b">(reviewOrientation);
+  const [importMode, setImportMode] = useState<"chesscom" | "pgn">("pgn");
   const [retryState, setRetryState] = useState<{
     ply: number;
     status: "prompt" | "solved" | "try_again";
     feedback: string;
   } | null>(null);
 
+  useEffect(() => {
+    setOrientation(reviewOrientation);
+  }, [reviewOrientation, reviewedGame?.id]);
+
   // Focus PGN textarea when arriving via "Analyze PGN" keycap CTA
   useEffect(() => {
     const state = location.state as { focusPgn?: number } | null;
     if (state?.focusPgn) {
+      setImportMode("pgn");
       window.setTimeout(() => {
         pgnRef.current?.focus();
       }, 60);
@@ -547,15 +555,36 @@ export function ReviewPage() {
             </div>
           </div>
 
-          {/* PGN Input */}
+          {/* PGN & Chess.com Import */}
           <div className="glass-panel rounded-2xl p-4">
-            <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-              <label
-                htmlFor="pgn-textarea"
-                className="font-mono text-[11px] uppercase tracking-wider text-[#9c9c9d]"
-              >
-                Import PGN
-              </label>
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+              <div className="inline-flex rounded-full border border-white/10 bg-black/40 p-0.5">
+                <button
+                  type="button"
+                  onClick={() => setImportMode("chesscom")}
+                  className={cn(
+                    "cursor-pointer rounded-full px-3 py-1 font-mono text-[11px] font-medium transition",
+                    importMode === "chesscom"
+                      ? "bg-[#ff781e] text-white"
+                      : "text-[#9c9c9d] hover:text-white",
+                  )}
+                >
+                  Chess.com
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setImportMode("pgn")}
+                  className={cn(
+                    "cursor-pointer rounded-full px-3 py-1 font-mono text-[11px] font-medium transition",
+                    importMode === "pgn"
+                      ? "bg-[#ff781e] text-white"
+                      : "text-[#9c9c9d] hover:text-white",
+                  )}
+                >
+                  Paste PGN
+                </button>
+              </div>
+
               <div className="flex flex-wrap gap-1.5">
                 {SAMPLE_GAMES.map((s) => (
                   <button
@@ -571,43 +600,49 @@ export function ReviewPage() {
               </div>
             </div>
 
-            <textarea
-              ref={pgnRef}
-              id="pgn-textarea"
-              value={pgnInput}
-              onChange={(e) => setPgnInput(e.target.value)}
-              rows={4}
-              placeholder="Paste PGN moves or headers here..."
-              className="w-full rounded-xl border border-white/10 bg-black/50 p-3 font-mono text-xs text-white placeholder:text-[#9c9c9d]/50 focus:border-[#ffb347] focus:outline-none"
-            />
+            {importMode === "chesscom" ? (
+              <ChesscomImporter compact />
+            ) : (
+              <>
+                <textarea
+                  ref={pgnRef}
+                  id="pgn-textarea"
+                  value={pgnInput}
+                  onChange={(e) => setPgnInput(e.target.value)}
+                  rows={4}
+                  placeholder="Paste PGN moves or headers here..."
+                  className="w-full rounded-xl border border-white/10 bg-black/50 p-3 font-mono text-xs text-white placeholder:text-[#9c9c9d]/50 focus:border-[#ff781e] focus:outline-none"
+                />
 
-            {analysisError && (
-              <p className="mt-2 rounded-lg border border-[#ff2f3a]/40 bg-[#ff2f3a]/15 px-3 py-2 text-xs text-[#ff6b4a]">
-                {analysisError}
-              </p>
+                {analysisError && (
+                  <p className="mt-2 rounded-lg border border-[#ff2f3a]/40 bg-[#ff2f3a]/15 px-3 py-2 text-xs text-[#ff6b4a]">
+                    {analysisError}
+                  </p>
+                )}
+
+                <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+                  <button
+                    type="button"
+                    disabled={isAnalyzing}
+                    onClick={() => loadSampleAndReview("opera-game")}
+                    className="cursor-pointer rounded-lg border border-white/12 bg-transparent px-3 py-2 text-xs font-medium text-[#9c9c9d] transition hover:text-white disabled:opacity-50"
+                  >
+                    Load Sample Game
+                  </button>
+
+                  <button
+                    type="button"
+                    disabled={isAnalyzing}
+                    onClick={() => runReview(pgnInput, { forceReanalyze: true })}
+                    className="keycap-cta cursor-pointer px-4 py-2 disabled:opacity-60"
+                  >
+                    {isAnalyzing && analysisProgress
+                      ? `Analyzing ${analysisProgress.done}/${analysisProgress.total}...`
+                      : "Analyze Game"}
+                  </button>
+                </div>
+              </>
             )}
-
-            <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-              <button
-                type="button"
-                disabled={isAnalyzing}
-                onClick={() => loadSampleAndReview("opera-game")}
-                className="cursor-pointer rounded-lg border border-white/12 bg-transparent px-3 py-2 text-xs font-medium text-[#9c9c9d] transition hover:text-white disabled:opacity-50"
-              >
-                Load Sample Game
-              </button>
-
-              <button
-                type="button"
-                disabled={isAnalyzing}
-                onClick={() => runReview(pgnInput, { forceReanalyze: true })}
-                className="keycap-cta cursor-pointer px-4 py-2 disabled:opacity-60"
-              >
-                {isAnalyzing && analysisProgress
-                  ? `Analyzing ${analysisProgress.done}/${analysisProgress.total}...`
-                  : "Analyze Game"}
-              </button>
-            </div>
           </div>
         </div>
       </div>

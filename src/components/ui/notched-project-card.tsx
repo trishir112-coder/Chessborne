@@ -19,6 +19,8 @@ export interface NotchedProjectCardProps {
   surface?: string;
   accent?: string;
   accentForeground?: string;
+  coverClassName?: string;
+  compact?: boolean;
   onClick?: (e: React.MouseEvent<HTMLAnchorElement>) => void;
   className?: string;
 }
@@ -31,13 +33,12 @@ const NOTCH_RADIUS = BLOCK - DISC / 2; // 48px concentric curve around the 64px 
 
 function buildNotchMaskDataUri(width: number, height: number): string {
   const w = Math.max(200, Math.round(width));
-  const h = Math.max(160, Math.round(height));
+  const h = Math.max(150, Math.round(height));
   const r = OUTER_RADIUS;
   const f = FILLET;
   const b = BLOCK;
   const nr = NOTCH_RADIUS;
 
-  // Smooth C1-continuous closed outline with concave bottom-right cutout
   const d = [
     `M ${r},0`,
     `L ${w - r},0`,
@@ -70,13 +71,15 @@ export function NotchedProjectCard({
   screen,
   dim = screen ? 0.45 : 0,
   monochrome = false,
-  accent = "#ff2f3a",
+  accent = "#ff781e",
   accentForeground = "#ffffff",
+  coverClassName,
+  compact = false,
   onClick,
   className,
 }: NotchedProjectCardProps) {
   const boxRef = React.useRef<HTMLDivElement>(null);
-  const [size, setSize] = React.useState<{ w: number; h: number }>({ w: 360, h: 270 });
+  const [size, setSize] = React.useState<{ w: number; h: number }>({ w: 420, h: 270 });
 
   React.useLayoutEffect(() => {
     const el = boxRef.current;
@@ -110,15 +113,18 @@ export function NotchedProjectCard({
       to={href}
       onClick={onClick}
       className={cn(
-        "group flex flex-col rounded-[28px] outline-none focus-visible:ring-2 focus-visible:ring-[#ff2f3a] focus-visible:ring-offset-4 focus-visible:ring-offset-[#07080a]",
+        "group flex h-full flex-col rounded-[28px] outline-none focus-visible:ring-2 focus-visible:ring-[#ff781e] focus-visible:ring-offset-4 focus-visible:ring-offset-[#07080a]",
         className,
       )}
     >
-      <div className="relative">
-        {/* True transparent SVG mask cuts out the bottom-right concave notch so the aurora shines through */}
+      <div className={cn("relative", coverClassName && "flex-1")}>
+        {/* True transparent SVG mask cuts out bottom-right concave notch over KineticGrid */}
         <div
           ref={boxRef}
-          className="relative aspect-[4/3] overflow-hidden rounded-[28px] bg-[#0d0e13]"
+          className={cn(
+            "relative overflow-hidden rounded-[28px] bg-[#0c0d11]/90",
+            coverClassName ?? "aspect-[4/3]",
+          )}
           style={{
             WebkitMaskImage: maskUrl,
             maskImage: maskUrl,
@@ -134,13 +140,12 @@ export function NotchedProjectCard({
             className={cn(
               "absolute inset-0 h-full w-full object-cover",
               tone,
-              !screen && "group-hover:scale-[1.04]",
+              !screen && "group-hover:scale-[1.035]",
             )}
           />
-          {/* Subtle inner hairline border inside the masked cover */}
           <div
             aria-hidden
-            className="pointer-events-none absolute inset-0 rounded-[28px] border border-white/10"
+            className="pointer-events-none absolute inset-0 rounded-[28px] border border-white/12 transition-colors duration-300 group-hover:border-[#ff781e]/35"
           />
           {dim > 0 && (
             <div
@@ -162,18 +167,18 @@ export function NotchedProjectCard({
           )}
           {badge && (
             <div className="pointer-events-none absolute inset-x-0 top-0 flex justify-center pt-4">
-              <span className="rounded-full border border-white/25 bg-black/65 px-2.5 py-1 font-mono text-[11px] font-medium tracking-wider text-white">
+              <span className="rounded-full border border-white/25 bg-black/65 px-3 py-1 font-mono text-[11px] font-medium tracking-wider text-white">
                 {badge}
               </span>
             </div>
           )}
         </div>
 
-        {/* Circular arrow disc floating cleanly inside the transparent notch */}
+        {/* Circular arrow disc inside transparent notch — lights up warm orange on hover */}
         <span
           aria-hidden
           className={cn(
-            "absolute bottom-0 right-0 flex items-center justify-center rounded-full border border-white/12 bg-[#16171d] text-[#e6e6e6] transition-[background-color,color,transform,border-color] duration-300 group-hover:scale-105 group-hover:border-transparent",
+            "absolute bottom-0 right-0 flex items-center justify-center rounded-full border border-white/15 bg-[#16171d]/95 text-[#e6e6e6] transition-[background-color,color,transform,border-color,box-shadow] duration-300 group-hover:scale-105 group-hover:border-transparent group-hover:shadow-[0_0_24px_rgba(255,120,30,0.45)]",
             "group-hover:bg-[var(--card-accent)] group-hover:text-[var(--card-accent-fg)]",
           )}
           style={
@@ -189,18 +194,25 @@ export function NotchedProjectCard({
         </span>
       </div>
 
-      <h3 className="mt-5 text-2xl font-medium tracking-tight text-white transition-colors group-hover:text-white">
+      <h3
+        className={cn(
+          "font-medium tracking-tight text-white transition-colors",
+          compact ? "mt-3.5 text-xl" : "mt-4 text-2xl",
+        )}
+      >
         {title}
       </h3>
       {description && (
-        <p className="mt-2 text-sm leading-relaxed text-[#9c9c9d]">{description}</p>
+        <p className={cn("text-sm leading-relaxed text-[#9c9c9d]", compact ? "mt-1.5" : "mt-2")}>
+          {description}
+        </p>
       )}
       {tags.length > 0 && (
-        <ul className="mt-4 flex flex-wrap gap-2">
+        <ul className={cn("flex flex-wrap gap-2", compact ? "mt-3" : "mt-4")}>
           {tags.map((t, i) => (
             <li
               key={`${t}-${i}`}
-              className="rounded-md border border-white/8 bg-white/[0.05] px-2.5 py-1 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#d4d4d6]"
+              className="rounded-md border border-white/10 bg-[#141519]/90 px-2.5 py-1 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#e6e6e6]"
             >
               {t}
             </li>

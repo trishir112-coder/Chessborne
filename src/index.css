@@ -2,19 +2,25 @@
 
 @theme inline {
   --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
-  --font-mono: "Geist Mono", "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-mono: "IBM Plex Mono", "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 
   --color-background: #07080a;
   --color-foreground: #ffffff;
+  --color-card: #111215;
+  --color-card-foreground: #ffffff;
+  --color-popover: #111215;
+  --color-popover-foreground: #ffffff;
+  --color-primary: #ff781e;
+  --color-primary-foreground: #ffffff;
+  --color-secondary: #1c1917;
+  --color-secondary-foreground: #fef3c7;
   --color-muted: #141519;
   --color-muted-foreground: #9c9c9d;
-  --color-primary: #ff2f3a;
-  --color-primary-foreground: #ffffff;
-  --color-secondary: #191a1f;
-  --color-secondary-foreground: #e6e6e6;
-  --color-accent: #ffb347;
-  --color-accent-foreground: #07080a;
-  --color-ring: #ff2f3a;
+  --color-accent: #b45309;
+  --color-accent-foreground: #fef3c7;
+  --color-destructive: #ef4444;
+  --color-destructive-foreground: #ffffff;
+  --color-ring: #ff781e;
   --color-border: rgba(255, 255, 255, 0.1);
 }
 
@@ -23,10 +29,38 @@
   --bg-ground: #07080a;
   --fg-primary: #ffffff;
   --fg-muted: #9c9c9d;
+  --orange-primary: #ff781e;
   --crimson: #ff2f3a;
-  --crimson-deep: #b91c1c;
   --coral: #ff6b4a;
   --amber: #ffb347;
+}
+
+.dark {
+  --background: #07080a;
+  --foreground: #ffffff;
+  --card: #111215;
+  --card-foreground: #ffffff;
+  --popover: #111215;
+  --popover-foreground: #ffffff;
+  --primary: #ff781e;
+  --primary-foreground: #ffffff;
+  --secondary: #1c1917;
+  --secondary-foreground: #fef3c7;
+  --muted: #141519;
+  --muted-foreground: #9c9c9d;
+  --accent: #b45309;
+  --accent-foreground: #fef3c7;
+  --destructive: #ef4444;
+  --destructive-foreground: #ffffff;
+  --border: rgba(255, 255, 255, 0.1);
+  --input: #27272a;
+  --ring: #ff781e;
+  --radius: 0.375rem;
+  --chart-1: #ff2f3a;
+  --chart-2: #ff6b4a;
+  --chart-3: #ff781e;
+  --chart-4: #ffb347;
+  --chart-5: #f59e0b;
 }
 
 html,
@@ -45,31 +79,31 @@ pre,
   font-family: var(--font-mono);
 }
 
-/* Scoped hero headline size with !important so host defaults never shrink it */
+/* Tool-first hero H1 (52px-58px desktop, weight 600, line-height 1.08) */
 .hero-display-title {
   font-family: var(--font-sans);
-  font-size: 38px !important;
+  font-size: 34px !important;
   font-weight: 600 !important;
-  line-height: 1.1 !important;
-  letter-spacing: -0.025em;
+  line-height: 1.08 !important;
+  letter-spacing: -0.03em;
   color: #ffffff;
 }
 
 @media (min-width: 640px) {
   .hero-display-title {
-    font-size: 50px !important;
+    font-size: 46px !important;
   }
 }
 
 @media (min-width: 768px) {
   .hero-display-title {
-    font-size: 64px !important;
-    line-height: 1.1 !important;
+    font-size: 56px !important;
+    line-height: 1.08 !important;
   }
 }
 
 .hero-gradient-word {
-  background: linear-gradient(96deg, #ffb347 0%, #ff6b4a 48%, #ff2f3a 100%);
+  background: linear-gradient(96deg, #ffb347 0%, #ff6b4a 50%, #ff2f3a 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -96,10 +130,10 @@ pre,
 }
 
 .keycap-cta:hover {
-  background: #f2f2f2;
+  background: #f4f4f5;
   box-shadow:
     0 0 0 2px #000000,
-    0 0 18px rgba(255, 255, 255, 0.28),
+    0 0 18px rgba(255, 120, 30, 0.28),
     inset 0 1px 0 rgba(255, 255, 255, 1),
     inset 0 -1px 0 rgba(0, 0, 0, 0.38);
 }
@@ -113,85 +147,13 @@ pre,
     inset 0 -1px 0 rgba(0, 0, 0, 0.25);
 }
 
-/* Dark glass workspace surfaces — lightweight compositor-friendly opacity + crisp hairline */
+/* Dark glass workspace surfaces — crystal clear over KineticGrid */
 .glass-panel {
-  background: rgba(13, 14, 18, 0.88);
+  background: rgba(12, 13, 16, 0.85);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   border: 1px solid rgba(255, 255, 255, 0.1);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
-}
-
-/* Living Warm Aurora Keyframes — transform-only for 60fps GPU compositing; 0% starts at full bloom */
-@keyframes aurora-blade-1 {
-  0% {
-    transform: translate3d(-3%, -2%, 0) rotate(-25deg) scale(1);
-  }
-  33% {
-    transform: translate3d(4%, 3%, 0) rotate(-21deg) scale(1.05, 0.97);
-  }
-  66% {
-    transform: translate3d(1%, 5%, 0) rotate(-28deg) scale(0.98, 1.04);
-  }
-  100% {
-    transform: translate3d(-3%, -2%, 0) rotate(-25deg) scale(1);
-  }
-}
-
-@keyframes aurora-blade-2 {
-  0% {
-    transform: translate3d(3%, -2%, 0) rotate(-18deg) scale(1.02);
-  }
-  50% {
-    transform: translate3d(-5%, 4%, 0) rotate(-24deg) scale(0.96, 1.05);
-  }
-  100% {
-    transform: translate3d(3%, -2%, 0) rotate(-18deg) scale(1.02);
-  }
-}
-
-@keyframes aurora-blade-3 {
-  0% {
-    transform: translate3d(-2%, 3%, 0) rotate(-31deg) scale(1);
-  }
-  45% {
-    transform: translate3d(5%, -3%, 0) rotate(-25deg) scale(1.06, 0.96);
-  }
-  100% {
-    transform: translate3d(-2%, 3%, 0) rotate(-31deg) scale(1);
-  }
-}
-
-@keyframes aurora-blade-4 {
-  0% {
-    transform: translate3d(3%, 2%, 0) rotate(-14deg) scale(1);
-  }
-  50% {
-    transform: translate3d(-4%, -3%, 0) rotate(-20deg) scale(1.04);
-  }
-  100% {
-    transform: translate3d(3%, 2%, 0) rotate(-14deg) scale(1);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .aurora-streak-1,
-  .aurora-streak-2,
-  .aurora-streak-3,
-  .aurora-streak-4 {
-    animation: none;
-  }
-}
-
-.aurora-streak-1 {
-  animation: aurora-blade-1 16s ease-in-out infinite;
-}
-.aurora-streak-2 {
-  animation: aurora-blade-2 19s ease-in-out infinite;
-}
-.aurora-streak-3 {
-  animation: aurora-blade-3 22s ease-in-out infinite;
-}
-.aurora-streak-4 {
-  animation: aurora-blade-4 15s ease-in-out infinite;
 }
 
 /* Custom subtle scrollbars */
@@ -207,5 +169,5 @@ pre,
   border-radius: 999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.25);
+  background: rgba(255, 120, 30, 0.45);
 }

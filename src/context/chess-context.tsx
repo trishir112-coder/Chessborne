@@ -34,6 +34,8 @@ interface ChessContextValue {
   savedGames: ReviewedGame[];
   activePly: number;
   setActivePly: (ply: number) => void;
+  reviewOrientation: "w" | "b";
+  setReviewOrientation: (orientation: "w" | "b") => void;
   boardFen: string;
   setBoardFen: (fen: string) => void;
   useStockfish: boolean;
@@ -44,7 +46,10 @@ interface ChessContextValue {
   isAnalyzing: boolean;
   analysisProgress: { done: number; total: number } | null;
   analysisError: string | null;
-  runReview: (pgn: string, opts?: { fastFallback?: boolean; forceReanalyze?: boolean }) => Promise<ReviewedGame | null>;
+  runReview: (
+    pgn: string,
+    opts?: { fastFallback?: boolean; forceReanalyze?: boolean; orientation?: "w" | "b" },
+  ) => Promise<ReviewedGame | null>;
   loadSampleAndReview: (sampleId?: string) => Promise<ReviewedGame | null>;
   sendPositionToBoard: (fen: string) => void;
   jumpToReviewPly: (ply: number) => void;
@@ -57,6 +62,7 @@ export function ChessProvider({ children }: { children: React.ReactNode }) {
   const [reviewedGame, setReviewedGame] = useState<ReviewedGame | null>(null);
   const [savedGames, setSavedGames] = useState<ReviewedGame[]>(loadSavedGames);
   const [activePly, setActivePly] = useState<number>(0);
+  const [reviewOrientation, setReviewOrientation] = useState<"w" | "b">("w");
   const [boardFen, setBoardFen] = useState<string>(
     "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
   );
@@ -84,11 +90,12 @@ export function ChessProvider({ children }: { children: React.ReactNode }) {
   const runReview = useCallback(
     async (
       pgn: string,
-      opts: { fastFallback?: boolean; forceReanalyze?: boolean } = {},
+      opts: { fastFallback?: boolean; forceReanalyze?: boolean; orientation?: "w" | "b" } = {},
     ): Promise<ReviewedGame | null> => {
-      const { fastFallback = false, forceReanalyze = false } = opts;
+      const { fastFallback = false, forceReanalyze = false, orientation = "w" } = opts;
       const trimmed = pgn.trim();
       setAnalysisError(null);
+      setReviewOrientation(orientation);
 
       if (!forceReanalyze && !fastFallback) {
         const cached = savedGames.find((g) => g.pgn.trim() === trimmed);
@@ -155,6 +162,8 @@ export function ChessProvider({ children }: { children: React.ReactNode }) {
         savedGames,
         activePly,
         setActivePly,
+        reviewOrientation,
+        setReviewOrientation,
         boardFen,
         setBoardFen,
         useStockfish,

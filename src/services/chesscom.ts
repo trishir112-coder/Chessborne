@@ -79,6 +79,9 @@ function mapOutcome(userResult: string): { outcome: ChessComOutcome; detail: str
 }
 
 function parseOpeningName(ecoUrl?: string, pgn?: string): string {
+  const openingHeader = pgn?.match(/\[Opening\s+"([^"]+)"\]/)?.[1];
+  if (openingHeader && openingHeader !== "?") return openingHeader;
+
   const sourceUrl =
     ecoUrl ||
     pgn?.match(/\[ECOUrl\s+"([^"]+)"\]/)?.[1] ||
@@ -190,4 +193,19 @@ export async function fetchRecentChessComGames(
   }
 
   return collected;
+}
+
+export function formatRelativeDate(playedAtMs: number): string {
+  const diffSec = Math.max(0, Math.floor((Date.now() - playedAtMs) / 1000));
+  if (diffSec < 60) return "just now";
+  const mins = Math.floor(diffSec / 60);
+  if (mins < 60) return `${mins}m ago`;
+  const hrs = Math.floor(mins / 60);
+  if (hrs < 24) return `${hrs}h ago`;
+  const days = Math.floor(hrs / 24);
+  if (days < 14) return `${days}d ago`;
+  return new Date(playedAtMs).toLocaleDateString(undefined, {
+    month: "short",
+    day: "numeric",
+  });
 }

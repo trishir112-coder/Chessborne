@@ -1,55 +1,54 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" fill="none">
   <defs>
-    <radialGradient id="revGlow" cx="55%" cy="42%" r="60%">
-      <stop offset="0%" stop-color="#ff2f3a" stop-opacity="0.38"/>
-      <stop offset="55%" stop-color="#ff6b4a" stop-opacity="0.16"/>
+    <radialGradient id="revGlow" cx="55%" cy="44%" r="60%">
+      <stop offset="0%" stop-color="#ff781e" stop-opacity="0.34"/>
+      <stop offset="52%" stop-color="#ff2f3a" stop-opacity="0.16"/>
       <stop offset="100%" stop-color="#07080a" stop-opacity="0"/>
     </radialGradient>
-    <linearGradient id="revLine" x1="120" y1="430" x2="660" y2="150" gradientUnits="userSpaceOnUse">
+    <linearGradient id="revLine" x1="28" y1="215" x2="364" y2="90" gradientUnits="userSpaceOnUse">
       <stop offset="0%" stop-color="#9c9c9d"/>
       <stop offset="45%" stop-color="#ffb347"/>
-      <stop offset="72%" stop-color="#ff6b4a"/>
+      <stop offset="78%" stop-color="#ff781e"/>
       <stop offset="100%" stop-color="#ff2f3a"/>
     </linearGradient>
-    <linearGradient id="revArea" x1="0" y1="150" x2="0" y2="480" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#ff2f3a" stop-opacity="0.28"/>
+    <linearGradient id="revArea" x1="0" y1="90" x2="0" y2="236" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ff781e" stop-opacity="0.34"/>
       <stop offset="100%" stop-color="#07080a" stop-opacity="0"/>
     </linearGradient>
   </defs>
   <rect width="800" height="600" fill="#0b0c10"/>
   <rect width="800" height="600" fill="url(#revGlow)"/>
-  <!-- Minimal perspective board grid -->
-  <g transform="translate(150 110)" opacity="0.9">
-    <rect x="0" y="0" width="320" height="320" rx="14" fill="#111216" stroke="rgba(255,255,255,0.12)" stroke-width="1.5"/>
-    <g fill="#1b1c22">
-      <rect x="40" y="0" width="40" height="40"/><rect x="120" y="0" width="40" height="40"/><rect x="200" y="0" width="40" height="40"/><rect x="280" y="0" width="40" height="40"/>
-      <rect x="0" y="40" width="40" height="40"/><rect x="80" y="40" width="40" height="40"/><rect x="160" y="40" width="40" height="40"/><rect x="240" y="40" width="40" height="40"/>
-      <rect x="40" y="80" width="40" height="40"/><rect x="120" y="80" width="40" height="40"/><rect x="200" y="80" width="40" height="40"/><rect x="280" y="80" width="40" height="40"/>
-      <rect x="0" y="120" width="40" height="40"/><rect x="80" y="120" width="40" height="40"/><rect x="160" y="120" width="40" height="40"/><rect x="240" y="120" width="40" height="40"/>
-      <rect x="40" y="160" width="40" height="40"/><rect x="120" y="160" width="40" height="40"/><rect x="200" y="160" width="40" height="40"/><rect x="280" y="160" width="40" height="40"/>
-      <rect x="0" y="200" width="40" height="40"/><rect x="80" y="200" width="40" height="40"/><rect x="160" y="200" width="40" height="40"/><rect x="240" y="200" width="40" height="40"/>
-      <rect x="40" y="240" width="40" height="40"/><rect x="120" y="240" width="40" height="40"/><rect x="200" y="240" width="40" height="40"/><rect x="280" y="240" width="40" height="40"/>
-      <rect x="0" y="280" width="40" height="40"/><rect x="80" y="280" width="40" height="40"/><rect x="160" y="280" width="40" height="40"/><rect x="240" y="280" width="40" height="40"/>
+  <!-- Chessboard Grid -->
+  <g transform="translate(68 88)">
+    <rect x="0" y="0" width="336" height="336" rx="16" fill="#111216" stroke="rgba(255,255,255,0.16)" stroke-width="2"/>
+    <g fill="#1d1f27">
+      <rect x="42" y="0" width="42" height="42"/><rect x="126" y="0" width="42" height="42"/><rect x="210" y="0" width="42" height="42"/><rect x="294" y="0" width="42" height="42"/>
+      <rect x="0" y="42" width="42" height="42"/><rect x="84" y="42" width="42" height="42"/><rect x="168" y="42" width="42" height="42"/><rect x="252" y="42" width="42" height="42"/>
+      <rect x="42" y="84" width="42" height="42"/><rect x="126" y="84" width="42" height="42"/><rect x="210" y="84" width="42" height="42"/><rect x="294" y="84" width="42" height="42"/>
+      <rect x="0" y="126" width="42" height="42"/><rect x="84" y="126" width="42" height="42"/><rect x="168" y="126" width="42" height="42"/><rect x="252" y="126" width="42" height="42"/>
+      <rect x="42" y="168" width="42" height="42"/><rect x="126" y="168" width="42" height="42"/><rect x="210" y="168" width="42" height="42"/><rect x="294" y="168" width="42" height="42"/>
+      <rect x="0" y="210" width="42" height="42"/><rect x="84" y="210" width="42" height="42"/><rect x="168" y="210" width="42" height="42"/><rect x="252" y="210" width="42" height="42"/>
+      <rect x="42" y="252" width="42" height="42"/><rect x="126" y="252" width="42" height="42"/><rect x="210" y="252" width="42" height="42"/><rect x="294" y="252" width="42" height="42"/>
+      <rect x="0" y="294" width="42" height="42"/><rect x="84" y="294" width="42" height="42"/><rect x="168" y="294" width="42" height="42"/><rect x="252" y="294" width="42" height="42"/>
     </g>
-    <!-- Highlighted tactical squares -->
-    <rect x="160" y="120" width="40" height="40" fill="#ffb347" fill-opacity="0.28"/>
-    <rect x="240" y="40" width="40" height="40" fill="#ff2f3a" fill-opacity="0.34"/>
-    <path d="M180 140 L254 66" stroke="#ffb347" stroke-width="4" stroke-linecap="round"/>
-    <polygon points="262,58 244,63 257,76" fill="#ffb347"/>
-    <!-- Brilliant badge on square -->
-    <circle cx="276" cy="44" r="14" fill="#ffb347"/>
-    <text x="276" y="49" text-anchor="middle" fill="#07080a" font-family="monospace" font-size="14" font-weight="700">!!</text>
+    <!-- Tactical move & brilliant square -->
+    <rect x="168" y="126" width="42" height="42" fill="#ffb347" fill-opacity="0.34"/>
+    <rect x="252" y="42" width="42" height="42" fill="#ff781e" fill-opacity="0.42"/>
+    <path d="M189 147 L265 71" stroke="#ffb347" stroke-width="5" stroke-linecap="round"/>
+    <polygon points="274,62 252,67 268,83" fill="#ffb347"/>
+    <circle cx="290" cy="46" r="18" fill="#ffb347"/>
+    <text x="290" y="52" text-anchor="middle" fill="#07080a" font-family="monospace" font-size="18" font-weight="700">!!</text>
   </g>
-  <!-- Floating accuracy telemetry card -->
-  <g transform="translate(360 220)">
-    <rect x="0" y="0" width="330" height="230" rx="18" fill="#101116" fill-opacity="0.92" stroke="rgba(255,255,255,0.12)"/>
-    <text x="26" y="40" fill="#9c9c9d" font-family="monospace" font-size="13" letter-spacing="1.4">ACCURACY</text>
-    <text x="26" y="78" fill="#ffffff" font-family="monospace" font-size="36" font-weight="700">94.8%</text>
-    <rect x="210" y="26" width="92" height="26" rx="13" fill="#ff2f3a" fill-opacity="0.18" stroke="#ff2f3a" stroke-opacity="0.5"/>
-    <text x="256" y="43" text-anchor="middle" fill="#ff6b4a" font-family="monospace" font-size="12" font-weight="600">0 BLUNDERS</text>
-    <path d="M26 178 C74 176, 102 146, 146 150 C190 154, 224 114, 260 116 C284 118, 294 98, 304 94 L304 196 L26 196 Z" fill="url(#revArea)"/>
-    <path d="M26 178 C74 176, 102 146, 146 150 C190 154, 224 114, 260 116 C284 118, 294 98, 304 94" stroke="url(#revLine)" stroke-width="3.5" stroke-linecap="round"/>
-    <circle cx="260" cy="116" r="5" fill="#ffb347"/>
-    <circle cx="304" cy="94" r="5.5" fill="#ff2f3a"/>
+  <!-- High-contrast Accuracy Telemetry Card -->
+  <g transform="translate(342 184)">
+    <rect x="0" y="0" width="396" height="278" rx="22" fill="#0f1015" fill-opacity="0.95" stroke="rgba(255,255,255,0.16)" stroke-width="1.5"/>
+    <text x="28" y="44" fill="#9c9c9d" font-family="monospace" font-size="16" font-weight="600" letter-spacing="1.6">WHITE ACCURACY</text>
+    <text x="28" y="102" fill="#ffffff" font-family="monospace" font-size="52" font-weight="700">94.8%</text>
+    <rect x="234" y="24" width="136" height="32" rx="16" fill="#ff781e" fill-opacity="0.18" stroke="#ff781e" stroke-opacity="0.65"/>
+    <text x="302" y="45" text-anchor="middle" fill="#ffb347" font-family="monospace" font-size="14" font-weight="700">0 BLUNDERS</text>
+    <path d="M28 214 C82 210, 120 176, 168 182 C216 188, 256 142, 302 146 C332 148, 350 116, 368 108 L368 242 L28 242 Z" fill="url(#revArea)"/>
+    <path d="M28 214 C82 210, 120 176, 168 182 C216 188, 256 142, 302 146 C332 148, 350 116, 368 108" stroke="url(#revLine)" stroke-width="4.5" stroke-linecap="round"/>
+    <circle cx="302" cy="146" r="7" fill="#ffb347"/>
+    <circle cx="368" cy="108" r="7.5" fill="#ff781e"/>
   </g>
 </svg>

@@ -1,51 +1,50 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" fill="none">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" fill="none">
   <defs>
-    <radialGradient id="brdGlow" cx="46%" cy="50%" r="58%">
-      <stop offset="0%" stop-color="#ffb347" stop-opacity="0.32"/>
-      <stop offset="50%" stop-color="#ff2f3a" stop-opacity="0.18"/>
+    <radialGradient id="brdGlow" cx="48%" cy="50%" r="58%">
+      <stop offset="0%" stop-color="#ff781e" stop-opacity="0.34"/>
+      <stop offset="52%" stop-color="#ffb347" stop-opacity="0.16"/>
       <stop offset="100%" stop-color="#07080a" stop-opacity="0"/>
     </radialGradient>
-    <linearGradient id="knightStroke" x1="250" y1="140" x2="520" y2="450" gradientUnits="userSpaceOnUse">
+    <linearGradient id="knightStroke" x1="250" y1="120" x2="520" y2="410" gradientUnits="userSpaceOnUse">
       <stop offset="0%" stop-color="#ffffff"/>
-      <stop offset="55%" stop-color="#ffb347"/>
-      <stop offset="100%" stop-color="#ff2f3a"/>
+      <stop offset="52%" stop-color="#ffb347"/>
+      <stop offset="100%" stop-color="#ff781e"/>
     </linearGradient>
   </defs>
-  <rect width="800" height="600" fill="#0b0c10"/>
-  <rect width="800" height="600" fill="url(#brdGlow)"/>
-  <!-- Vertical Eval Bar -->
-  <g transform="translate(118 96)">
-    <rect x="0" y="0" width="28" height="390" rx="14" fill="#17181d" stroke="rgba(255,255,255,0.14)"/>
-    <rect x="2" y="138" width="24" height="250" rx="12" fill="url(#knightStroke)" fill-opacity="0.9"/>
-    <text x="14" y="420" text-anchor="middle" fill="#ffb347" font-family="monospace" font-size="14" font-weight="600">+2.4</text>
+  <rect width="800" height="500" fill="#0b0c10"/>
+  <rect width="800" height="500" fill="url(#brdGlow)"/>
+  <!-- Sharp Vertical Eval Bar -->
+  <g transform="translate(88 74)">
+    <rect x="0" y="0" width="42" height="320" rx="16" fill="#17181f" stroke="rgba(255,255,255,0.18)" stroke-width="1.5"/>
+    <rect x="3" y="108" width="36" height="209" rx="13" fill="url(#knightStroke)"/>
+    <text x="21" y="356" text-anchor="middle" fill="#ffb347" font-family="monospace" font-size="22" font-weight="700">+2.4</text>
   </g>
-  <!-- Subtle chessboard backdrop -->
-  <g transform="translate(184 96)" opacity="0.55">
-    <rect x="0" y="0" width="420" height="390" rx="18" fill="#101116" stroke="rgba(255,255,255,0.12)"/>
-    <g stroke="rgba(255,255,255,0.06)" stroke-width="1">
-      <line x1="105" y1="0" x2="105" y2="390"/>
-      <line x1="210" y1="0" x2="210" y2="390"/>
-      <line x1="315" y1="0" x2="315" y2="390"/>
-      <line x1="0" y1="97" x2="420" y2="97"/>
-      <line x1="0" y1="195" x2="420" y2="195"/>
-      <line x1="0" y1="292" x2="420" y2="292"/>
+  <!-- Board grid & candidate arrows -->
+  <g transform="translate(166 74)">
+    <rect x="0" y="0" width="356" height="340" rx="18" fill="#101116" stroke="rgba(255,255,255,0.14)" stroke-width="1.5"/>
+    <g stroke="rgba(255,255,255,0.08)" stroke-width="1.2">
+      <line x1="89" y1="0" x2="89" y2="340"/>
+      <line x1="178" y1="0" x2="178" y2="340"/>
+      <line x1="267" y1="0" x2="267" y2="340"/>
+      <line x1="0" y1="85" x2="356" y2="85"/>
+      <line x1="0" y1="170" x2="356" y2="170"/>
+      <line x1="0" y1="255" x2="356" y2="255"/>
     </g>
-    <!-- Candidate move vectors -->
-    <circle cx="210" cy="244" r="7" fill="#ffb347"/>
-    <path d="M210 244 L210 146 L315 146" stroke="#ffb347" stroke-width="3.5" stroke-dasharray="6 6" stroke-linecap="round"/>
-    <circle cx="315" cy="146" r="10" fill="#ffb347" fill-opacity="0.25" stroke="#ffb347" stroke-width="2.5"/>
-    <path d="M210 244 L105 146" stroke="#ff2f3a" stroke-width="3" stroke-linecap="round" opacity="0.8"/>
-    <circle cx="105" cy="146" r="8" fill="#ff2f3a" fill-opacity="0.25" stroke="#ff2f3a" stroke-width="2"/>
+    <circle cx="178" cy="212" r="8" fill="#ffb347"/>
+    <path d="M178 212 L178 128 L267 128" stroke="#ffb347" stroke-width="4.5" stroke-dasharray="8 7" stroke-linecap="round"/>
+    <circle cx="267" cy="128" r="12" fill="#ffb347" fill-opacity="0.28" stroke="#ffb347" stroke-width="3"/>
+    <path d="M178 212 L89 128" stroke="#ff781e" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="89" cy="128" r="10" fill="#ff781e" fill-opacity="0.28" stroke="#ff781e" stroke-width="2.5"/>
   </g>
   <!-- Geometric Knight Silhouette -->
-  <g transform="translate(275 155)">
-    <path d="M128 242 H32 L46 212 C56 190 88 176 96 146 C99 135 84 126 70 132 L42 146 L26 122 L66 72 L60 40 L94 58 C118 46 154 52 174 78 C196 106 198 164 176 212 L188 242 H128 Z" fill="#121318" stroke="url(#knightStroke)" stroke-width="3.5" stroke-linejoin="round"/>
-    <circle cx="94" cy="90" r="5" fill="#ffb347"/>
+  <g transform="translate(230 112)">
+    <path d="M128 230 H32 L46 200 C56 178 88 164 96 134 C99 123 84 114 70 120 L42 134 L26 110 L66 60 L60 28 L94 46 C118 34 154 40 174 66 C196 94 198 152 176 200 L188 230 H128 Z" fill="#121318" stroke="url(#knightStroke)" stroke-width="4" stroke-linejoin="round"/>
+    <circle cx="94" cy="78" r="6" fill="#ffb347"/>
   </g>
-  <!-- Top PV Line pill -->
-  <g transform="translate(470 124)">
-    <rect x="0" y="0" width="230" height="72" rx="14" fill="#101116" fill-opacity="0.94" stroke="rgba(255,255,255,0.13)"/>
-    <text x="18" y="28" fill="#9c9c9d" font-family="monospace" font-size="11" letter-spacing="1.2">STOCKFISH 19 LITE</text>
-    <text x="18" y="52" fill="#ffffff" font-family="monospace" font-size="15" font-weight="600">15. Nf5+ Kg8 16. Qh6</text>
+  <!-- Crisp Stockfish 19 Notation Line -->
+  <g transform="translate(432 104)">
+    <rect x="0" y="0" width="308" height="106" rx="18" fill="#0f1015" fill-opacity="0.96" stroke="rgba(255,255,255,0.16)" stroke-width="1.5"/>
+    <text x="22" y="36" fill="#ffb347" font-family="monospace" font-size="14" font-weight="700" letter-spacing="1.4">STOCKFISH 19 · 4T</text>
+    <text x="22" y="76" fill="#ffffff" font-family="monospace" font-size="22" font-weight="700">15. Nf5+ Kg8 16. Qh6</text>
   </g>
 </svg>
