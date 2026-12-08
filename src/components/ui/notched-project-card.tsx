@@ -118,6 +118,15 @@ export function NotchedProjectCard({
       )}
       style={{ transitionTimingFunction: "cubic-bezier(0.23, 1, 0.32, 1)" }}
     >
+      <h3
+        className={cn(
+          "font-serif text-[32px] font-normal leading-tight tracking-tight text-white",
+          compact ? "mb-3" : "mb-4",
+        )}
+      >
+        {title}
+      </h3>
+
       <div className={cn("relative", coverClassName && "flex-1")}>
         {/* True transparent SVG mask cuts out bottom-right concave notch over #030303 + ambient glow */}
         <div
@@ -197,16 +206,8 @@ export function NotchedProjectCard({
         </span>
       </div>
 
-      <h3
-        className={cn(
-          "font-serif text-[32px] font-normal leading-tight tracking-tight text-white",
-          compact ? "mt-4" : "mt-5",
-        )}
-      >
-        {title}
-      </h3>
       {description && (
-        <p className={cn("text-sm font-light leading-relaxed text-neutral-400", compact ? "mt-1.5" : "mt-2")}>
+        <p className={cn("text-sm font-light leading-relaxed text-neutral-400", compact ? "mt-3" : "mt-4")}>
           {description}
         </p>
       )}

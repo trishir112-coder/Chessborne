@@ -148,30 +148,9 @@ pre,
   animation: synapse-enter 0.55s var(--synapse-ease) 0.32s both;
 }
 
-/* Infinite Metrics Ticker */
-@keyframes synapse-ticker-scroll {
-  0% {
-    transform: translate3d(0, 0, 0);
-  }
-  100% {
-    transform: translate3d(-50%, 0, 0);
-  }
-}
-
-.synapse-ticker-track {
-  display: flex;
-  width: max-content;
-  animation: synapse-ticker-scroll 40s linear infinite;
-}
-
-.synapse-ticker-track:hover {
-  animation-play-state: paused;
-}
-
 @media (prefers-reduced-motion: reduce) {
   .synapse-text-shimmer,
-  .shiny-border-wrap::before,
-  .synapse-ticker-track {
+  .shiny-border-wrap::before {
     animation: none;
   }
 }

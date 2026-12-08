@@ -2,7 +2,6 @@ import { useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import { ArrowRight, FileText } from "lucide-react";
 import { ChesscomImporter } from "@/components/chesscom-importer";
-import { MetricsTicker } from "@/components/metrics-ticker";
 import { KineticGrid } from "@/components/ui/kinetic-grid";
 import { NotchedProjectCard } from "@/components/ui/notched-project-card";
 import { ShinyBorderButton } from "@/components/ui/shiny-border-button";
@@ -41,7 +40,7 @@ export function HomePage() {
       <section className="relative w-full overflow-hidden">
         <KineticGrid />
 
-        <div className="relative z-10 mx-auto flex w-full max-w-6xl flex-col items-center px-6 pb-12 pt-32 text-center sm:pt-36">
+        <div className="relative z-10 mx-auto flex w-full max-w-6xl flex-col items-center px-6 pb-8 pt-32 text-center sm:pt-36">
           <h1 className="synapse-enter-1 font-serif text-6xl font-normal leading-[0.92] tracking-[-0.03em] text-white sm:text-7xl lg:text-8xl">
           Every move,
           <br />
@@ -49,8 +48,7 @@ export function HomePage() {
         </h1>
 
         <p className="synapse-enter-2 mx-auto mt-6 max-w-2xl text-lg font-light leading-relaxed text-neutral-400">
-          1-click Chess.com import, Stockfish 19 WASM evaluation, 7-piece tablebases, and opening
-          diagnostics—running 100% locally in your browser.
+          1-click Chess.com imports. Local Stockfish analysis. Zero paywalls.
         </p>
 
         {/* Tool-First Glass Quick-Import Bar */}
@@ -142,13 +140,10 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* Full-Width Infinite Metrics Ticker */}
-      <MetricsTicker />
-
       {/* Asymmetric Bento Grid */}
       <section
         aria-label="Analysis Workspaces"
-        className="mx-auto grid w-full max-w-6xl grid-cols-1 gap-6 px-6 py-16 lg:grid-cols-12"
+        className="mx-auto grid w-full max-w-6xl grid-cols-1 gap-6 px-6 pb-16 pt-6 lg:grid-cols-12"
       >
         <div className="lg:col-span-7 lg:row-span-2">
           <NotchedProjectCard
