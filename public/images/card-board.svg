@@ -1,27 +1,27 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" fill="none">
   <defs>
     <radialGradient id="brdGlow" cx="48%" cy="50%" r="58%">
-      <stop offset="0%" stop-color="#ff781e" stop-opacity="0.34"/>
-      <stop offset="52%" stop-color="#ffb347" stop-opacity="0.16"/>
-      <stop offset="100%" stop-color="#07080a" stop-opacity="0"/>
+      <stop offset="0%" stop-color="#8B5CF6" stop-opacity="0.34"/>
+      <stop offset="52%" stop-color="#06B6D4" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#030303" stop-opacity="0"/>
     </radialGradient>
     <linearGradient id="knightStroke" x1="250" y1="120" x2="520" y2="410" gradientUnits="userSpaceOnUse">
       <stop offset="0%" stop-color="#ffffff"/>
-      <stop offset="52%" stop-color="#ffb347"/>
-      <stop offset="100%" stop-color="#ff781e"/>
+      <stop offset="52%" stop-color="#a78bfa"/>
+      <stop offset="100%" stop-color="#06B6D4"/>
     </linearGradient>
   </defs>
-  <rect width="800" height="500" fill="#0b0c10"/>
+  <rect width="800" height="500" fill="#070709"/>
   <rect width="800" height="500" fill="url(#brdGlow)"/>
-  <!-- Sharp Vertical Eval Bar -->
+  <!-- Vertical Eval Bar -->
   <g transform="translate(88 74)">
-    <rect x="0" y="0" width="42" height="320" rx="16" fill="#17181f" stroke="rgba(255,255,255,0.18)" stroke-width="1.5"/>
+    <rect x="0" y="0" width="42" height="320" rx="16" fill="#121218" stroke="rgba(255,255,255,0.16)" stroke-width="1.5"/>
     <rect x="3" y="108" width="36" height="209" rx="13" fill="url(#knightStroke)"/>
-    <text x="21" y="356" text-anchor="middle" fill="#ffb347" font-family="monospace" font-size="22" font-weight="700">+2.4</text>
+    <text x="21" y="356" text-anchor="middle" fill="#22d3ee" font-family="monospace" font-size="22" font-weight="700">+2.4</text>
   </g>
   <!-- Board grid & candidate arrows -->
   <g transform="translate(166 74)">
-    <rect x="0" y="0" width="356" height="340" rx="18" fill="#101116" stroke="rgba(255,255,255,0.14)" stroke-width="1.5"/>
+    <rect x="0" y="0" width="356" height="340" rx="18" fill="#0b0b0f" stroke="rgba(255,255,255,0.12)" stroke-width="1.5"/>
     <g stroke="rgba(255,255,255,0.08)" stroke-width="1.2">
       <line x1="89" y1="0" x2="89" y2="340"/>
       <line x1="178" y1="0" x2="178" y2="340"/>
@@ -30,21 +30,21 @@
       <line x1="0" y1="170" x2="356" y2="170"/>
       <line x1="0" y1="255" x2="356" y2="255"/>
     </g>
-    <circle cx="178" cy="212" r="8" fill="#ffb347"/>
-    <path d="M178 212 L178 128 L267 128" stroke="#ffb347" stroke-width="4.5" stroke-dasharray="8 7" stroke-linecap="round"/>
-    <circle cx="267" cy="128" r="12" fill="#ffb347" fill-opacity="0.28" stroke="#ffb347" stroke-width="3"/>
-    <path d="M178 212 L89 128" stroke="#ff781e" stroke-width="4" stroke-linecap="round"/>
-    <circle cx="89" cy="128" r="10" fill="#ff781e" fill-opacity="0.28" stroke="#ff781e" stroke-width="2.5"/>
+    <circle cx="178" cy="212" r="8" fill="#22d3ee"/>
+    <path d="M178 212 L178 128 L267 128" stroke="#22d3ee" stroke-width="4.5" stroke-dasharray="8 7" stroke-linecap="round"/>
+    <circle cx="267" cy="128" r="12" fill="#22d3ee" fill-opacity="0.24" stroke="#22d3ee" stroke-width="3"/>
+    <path d="M178 212 L89 128" stroke="#8B5CF6" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="89" cy="128" r="10" fill="#8B5CF6" fill-opacity="0.28" stroke="#8B5CF6" stroke-width="2.5"/>
   </g>
   <!-- Geometric Knight Silhouette -->
   <g transform="translate(230 112)">
-    <path d="M128 230 H32 L46 200 C56 178 88 164 96 134 C99 123 84 114 70 120 L42 134 L26 110 L66 60 L60 28 L94 46 C118 34 154 40 174 66 C196 94 198 152 176 200 L188 230 H128 Z" fill="#121318" stroke="url(#knightStroke)" stroke-width="4" stroke-linejoin="round"/>
-    <circle cx="94" cy="78" r="6" fill="#ffb347"/>
+    <path d="M128 230 H32 L46 200 C56 178 88 164 96 134 C99 123 84 114 70 120 L42 134 L26 110 L66 60 L60 28 L94 46 C118 34 154 40 174 66 C196 94 198 152 176 200 L188 230 H128 Z" fill="#0d0d12" stroke="url(#knightStroke)" stroke-width="4" stroke-linejoin="round"/>
+    <circle cx="94" cy="78" r="6" fill="#22d3ee"/>
   </g>
   <!-- Crisp Stockfish 19 Notation Line -->
   <g transform="translate(432 104)">
-    <rect x="0" y="0" width="308" height="106" rx="18" fill="#0f1015" fill-opacity="0.96" stroke="rgba(255,255,255,0.16)" stroke-width="1.5"/>
-    <text x="22" y="36" fill="#ffb347" font-family="monospace" font-size="14" font-weight="700" letter-spacing="1.4">STOCKFISH 19 · 4T</text>
+    <rect x="0" y="0" width="308" height="106" rx="18" fill="#0a0a0e" fill-opacity="0.96" stroke="rgba(255,255,255,0.14)" stroke-width="1.5"/>
+    <text x="22" y="36" fill="#a78bfa" font-family="monospace" font-size="14" font-weight="700" letter-spacing="1.4">STOCKFISH 19 · NNUE</text>
     <text x="22" y="76" fill="#ffffff" font-family="monospace" font-size="22" font-weight="700">15. Nf5+ Kg8 16. Qh6</text>
   </g>
 </svg>

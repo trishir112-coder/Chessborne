@@ -89,7 +89,7 @@ export interface ReviewedGame {
 export interface BoardArrow {
   from: string;
   to: string;
-  color: "amber" | "crimson" | "coral";
+  color: "cyan" | "violet" | "emerald";
 }
 
 export interface TablebaseMove {

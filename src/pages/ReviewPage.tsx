@@ -15,6 +15,7 @@ import {
 import { ChessBoard, EvalBar } from "@/components/chess-board";
 import { ChesscomImporter } from "@/components/chesscom-importer";
 import { EngineControls } from "@/components/engine-controls";
+import { ShinyBorderButton } from "@/components/ui/shiny-border-button";
 import { useChess } from "@/context/chess-context";
 import {
   formatClassificationGlyph,
@@ -27,21 +28,21 @@ import { cn } from "@/lib/utils";
 function chipClasses(c: MoveClassification): string {
   switch (c) {
     case "brilliant":
-      return "border-[#ffb347]/50 bg-[#ffb347]/20 text-[#ffb347]";
+      return "border-[#06B6D4]/50 bg-[#06B6D4]/18 text-[#22d3ee]";
     case "great":
     case "best":
-      return "border-white/30 bg-white/15 text-white";
+      return "border-[#10B981]/50 bg-[#10B981]/18 text-[#10B981]";
     case "excellent":
     case "good":
     case "book":
-      return "border-white/10 bg-white/[0.06] text-[#d4d4d6]";
+      return "border-white/10 bg-white/[0.06] text-neutral-300";
     case "inaccuracy":
-      return "border-[#ffb347]/40 bg-[#ffb347]/15 text-[#ffb347]";
+      return "border-[#8B5CF6]/45 bg-[#8B5CF6]/18 text-[#a78bfa]";
     case "mistake":
-      return "border-[#ff6b4a]/45 bg-[#ff6b4a]/15 text-[#ff6b4a]";
+      return "border-rose-400/45 bg-rose-400/15 text-rose-300";
     case "blunder":
     case "missed_win":
-      return "border-[#ff2f3a]/50 bg-[#ff2f3a]/20 text-[#ff2f3a]";
+      return "border-rose-500/55 bg-rose-500/20 text-rose-400";
   }
 }
 
@@ -77,7 +78,6 @@ export function ReviewPage() {
     setOrientation(reviewOrientation);
   }, [reviewOrientation, reviewedGame?.id]);
 
-  // Focus PGN textarea when arriving via "Analyze PGN" keycap CTA
   useEffect(() => {
     const state = location.state as { focusPgn?: number } | null;
     if (state?.focusPgn) {
@@ -88,14 +88,12 @@ export function ReviewPage() {
     }
   }, [location.state]);
 
-  // Auto-analyze default sample on first visit if no game reviewed yet
   useEffect(() => {
     if (!reviewedGame && !isAnalyzing) {
       loadSampleAndReview("opera-game");
     }
   }, [reviewedGame, isAnalyzing, loadSampleAndReview]);
 
-  // Keyboard navigation Left/Right/Home/End
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement | null;
@@ -217,24 +215,25 @@ export function ReviewPage() {
   const mate = currentMove ? currentMove.mateAfter : null;
 
   return (
-    <main className="relative z-10 mx-auto max-w-7xl px-4 pb-16 pt-24 sm:px-6">
+    <main className="relative z-10 mx-auto max-w-7xl px-4 pb-16 pt-28 sm:px-6">
       {/* Top workspace bar */}
-      <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-white">Game Review</h1>
-          <p className="text-xs text-[#9c9c9d]">
+          <h1 className="font-serif text-[34px] font-normal leading-tight tracking-[-0.02em] text-white">
+            Game Review
+          </h1>
+          <p className="text-xs text-neutral-400">
             {reviewedGame
               ? `${reviewedGame.white} vs ${reviewedGame.black} · ${reviewedGame.eco} ${reviewedGame.openingName}`
-              : "Paste a PGN or choose a sample Grandmaster game."}
+              : "Import from Chess.com, paste a PGN, or choose a Grandmaster game."}
           </p>
         </div>
 
         <EngineControls />
       </div>
 
-      {/* Main workspace grid */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,560px)_1fr]">
-        {/* Left column: Eval bar + Board + Navigation */}
+        {/* Left column: Eval bar + Board + Navigation + Virtual Coach */}
         <div className="flex flex-col gap-3">
           <div className="flex items-stretch gap-3">
             <div className="hidden h-auto self-stretch sm:block">
@@ -258,7 +257,6 @@ export function ReviewPage() {
             </div>
           </div>
 
-          {/* Transport controls */}
           <div className="glass-panel flex flex-wrap items-center justify-between gap-2 rounded-2xl px-3 py-2.5">
             <div className="flex items-center gap-1">
               <button
@@ -268,7 +266,7 @@ export function ReviewPage() {
                   setActivePly(0);
                 }}
                 disabled={!reviewedGame || activePly === 0}
-                className="cursor-pointer rounded-lg border border-white/10 bg-white/[0.04] p-2 text-[#d4d4d6] transition hover:bg-white/10 disabled:opacity-35"
+                className="cursor-pointer rounded-lg border border-white/10 bg-white/[0.04] p-2 text-neutral-300 transition hover:bg-white/10 hover:text-white disabled:opacity-35"
                 aria-label="First move"
               >
                 <ChevronFirst className="size-4" />
@@ -280,7 +278,7 @@ export function ReviewPage() {
                   setActivePly(Math.max(0, activePly - 1));
                 }}
                 disabled={!reviewedGame || activePly === 0}
-                className="cursor-pointer rounded-lg border border-white/10 bg-white/[0.04] p-2 text-[#d4d4d6] transition hover:bg-white/10 disabled:opacity-35"
+                className="cursor-pointer rounded-lg border border-white/10 bg-white/[0.04] p-2 text-neutral-300 transition hover:bg-white/10 hover:text-white disabled:opacity-35"
                 aria-label="Previous move"
               >
                 <ChevronLeft className="size-4" />
@@ -293,7 +291,7 @@ export function ReviewPage() {
                   setActivePly(Math.min(reviewedGame.moves.length, activePly + 1));
                 }}
                 disabled={!reviewedGame || activePly >= reviewedGame.moves.length}
-                className="cursor-pointer rounded-lg border border-white/10 bg-white/[0.04] p-2 text-[#d4d4d6] transition hover:bg-white/10 disabled:opacity-35"
+                className="cursor-pointer rounded-lg border border-white/10 bg-white/[0.04] p-2 text-neutral-300 transition hover:bg-white/10 hover:text-white disabled:opacity-35"
                 aria-label="Next move"
               >
                 <ChevronRight className="size-4" />
@@ -306,14 +304,14 @@ export function ReviewPage() {
                   setActivePly(reviewedGame.moves.length);
                 }}
                 disabled={!reviewedGame || activePly >= reviewedGame.moves.length}
-                className="cursor-pointer rounded-lg border border-white/10 bg-white/[0.04] p-2 text-[#d4d4d6] transition hover:bg-white/10 disabled:opacity-35"
+                className="cursor-pointer rounded-lg border border-white/10 bg-white/[0.04] p-2 text-neutral-300 transition hover:bg-white/10 hover:text-white disabled:opacity-35"
                 aria-label="Last move"
               >
                 <ChevronLast className="size-4" />
               </button>
             </div>
 
-            <span className="font-mono text-xs text-[#9c9c9d]">
+            <span className="font-mono text-xs text-neutral-400">
               Ply {activePly} / {reviewedGame?.moves.length ?? 0}
             </span>
 
@@ -321,7 +319,7 @@ export function ReviewPage() {
               <button
                 type="button"
                 onClick={() => setOrientation((o) => (o === "w" ? "b" : "w"))}
-                className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.04] px-2.5 py-1.5 text-xs text-[#d4d4d6] transition hover:text-white"
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.04] px-2.5 py-1.5 text-xs text-neutral-300 transition hover:text-white"
               >
                 <ArrowLeftRight className="size-3.5" />
                 Flip
@@ -332,7 +330,7 @@ export function ReviewPage() {
                   sendPositionToBoard(currentFen);
                   navigate("/board");
                 }}
-                className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[#ffb347]/35 bg-[#ffb347]/12 px-2.5 py-1.5 text-xs font-medium text-[#ffb347] transition hover:bg-[#ffb347]/20"
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[#8B5CF6]/40 bg-[#8B5CF6]/15 px-2.5 py-1.5 text-xs font-medium text-[#a78bfa] transition hover:bg-[#8B5CF6]/25"
               >
                 <Send className="size-3.5" />
                 Send Position to Board
@@ -340,18 +338,17 @@ export function ReviewPage() {
             </div>
           </div>
 
-          {/* Virtual Coach Card */}
           <div className="glass-panel rounded-2xl p-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <Sparkles className="size-4 text-[#ffb347]" />
-                <span className="font-mono text-xs font-semibold uppercase tracking-wider text-white">
+                <Sparkles className="size-4 text-[#22d3ee]" />
+                <span className="font-mono text-xs font-semibold uppercase tracking-[0.2em] text-white">
                   Virtual Coach
                 </span>
                 {currentMove && (
                   <span
                     className={cn(
-                      "rounded-full border px-2 py-0.5 font-mono text-[11px] font-semibold",
+                      "rounded-full border px-2.5 py-0.5 font-mono text-[11px] font-semibold",
                       chipClasses(currentMove.classification),
                     )}
                   >
@@ -375,7 +372,7 @@ export function ReviewPage() {
                           },
                     )
                   }
-                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#ff2f3a]/50 bg-[#ff2f3a]/15 px-3 py-1 text-xs font-medium text-white transition hover:bg-[#ff2f3a]/25"
+                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#8B5CF6]/50 bg-[#8B5CF6]/15 px-3 py-1 text-xs font-medium text-white transition hover:bg-[#8B5CF6]/30"
                 >
                   <RotateCcw className="size-3" />
                   {retryState?.ply === currentMove.ply ? "Exit Retry" : "Retry Mistake"}
@@ -383,7 +380,7 @@ export function ReviewPage() {
               )}
             </div>
 
-            <p className="mt-2.5 text-sm leading-relaxed text-[#d4d4d6]">
+            <p className="mt-2.5 text-sm font-light leading-relaxed text-neutral-300">
               {retryState
                 ? retryState.feedback
                 : currentMove
@@ -393,19 +390,18 @@ export function ReviewPage() {
           </div>
         </div>
 
-        {/* Right column: Summary + Move List + PGN Import */}
+        {/* Right column: Summary + Move List + PGN/Chess.com Import */}
         <div className="flex flex-col gap-4">
-          {/* Accuracy & Rating Summary */}
           {reviewedGame && (
             <div className="glass-panel rounded-2xl p-4">
               <div className="flex items-center justify-between">
-                <span className="font-mono text-[11px] uppercase tracking-wider text-[#9c9c9d]">
+                <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-neutral-500">
                   Match Summary
                 </span>
                 <button
                   type="button"
                   onClick={() => navigate("/insights")}
-                  className="inline-flex cursor-pointer items-center gap-1 font-mono text-xs text-[#ffb347] hover:underline"
+                  className="inline-flex cursor-pointer items-center gap-1 font-mono text-xs text-[#22d3ee] hover:underline"
                 >
                   <TrendingUp className="size-3.5" />
                   Phase Insights
@@ -413,8 +409,8 @@ export function ReviewPage() {
               </div>
 
               <div className="mt-3 grid grid-cols-2 gap-3">
-                <div className="rounded-xl border border-white/10 bg-white/[0.03] p-3">
-                  <div className="flex items-center justify-between text-xs text-[#9c9c9d]">
+                <div className="rounded-xl border border-white/10 bg-white/[0.02] p-3">
+                  <div className="flex items-center justify-between text-xs text-neutral-400">
                     <span className="truncate font-medium text-white">{reviewedGame.white}</span>
                     <span className="font-mono">Est. {reviewedGame.estimatedWhiteElo}</span>
                   </div>
@@ -422,32 +418,31 @@ export function ReviewPage() {
                     <span className="font-mono text-2xl font-bold text-white">
                       {reviewedGame.whiteAccuracy}%
                     </span>
-                    <span className="font-mono text-[11px] text-[#9c9c9d]">
+                    <span className="font-mono text-[11px] text-neutral-400">
                       {reviewedGame.whiteCounts.mistake}M · {reviewedGame.whiteCounts.blunder}B
                     </span>
                   </div>
                 </div>
 
-                <div className="rounded-xl border border-white/10 bg-white/[0.03] p-3">
-                  <div className="flex items-center justify-between text-xs text-[#9c9c9d]">
+                <div className="rounded-xl border border-white/10 bg-white/[0.02] p-3">
+                  <div className="flex items-center justify-between text-xs text-neutral-400">
                     <span className="truncate font-medium text-white">{reviewedGame.black}</span>
                     <span className="font-mono">Est. {reviewedGame.estimatedBlackElo}</span>
                   </div>
                   <div className="mt-1.5 flex items-baseline justify-between">
-                    <span className="font-mono text-2xl font-bold text-white">
+                    <span className="font-mono text-2xl font-bold text-[#a78bfa]">
                       {reviewedGame.blackAccuracy}%
                     </span>
-                    <span className="font-mono text-[11px] text-[#9c9c9d]">
+                    <span className="font-mono text-[11px] text-neutral-400">
                       {reviewedGame.blackCounts.mistake}M · {reviewedGame.blackCounts.blunder}B
                     </span>
                   </div>
                 </div>
               </div>
 
-              {/* Key moments strip */}
               {reviewedGame.moves.some((m) => m.isKeyMoment) && (
-                <div className="mt-3 flex flex-wrap items-center gap-1.5 border-t border-white/8 pt-3">
-                  <span className="mr-1 font-mono text-[10px] uppercase tracking-wider text-[#9c9c9d]">
+                <div className="mt-3 flex flex-wrap items-center gap-1.5 border-t border-white/5 pt-3">
+                  <span className="mr-1 font-mono text-[10px] uppercase tracking-[0.2em] text-neutral-500">
                     Key Moments:
                   </span>
                   {reviewedGame.moves
@@ -476,13 +471,12 @@ export function ReviewPage() {
             </div>
           )}
 
-          {/* Move list */}
           <div className="glass-panel flex max-h-[290px] flex-col rounded-2xl p-4">
             <div className="mb-2 flex items-center justify-between">
-              <span className="font-mono text-[11px] uppercase tracking-wider text-[#9c9c9d]">
+              <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-neutral-500">
                 Move Classification
               </span>
-              <span className="font-mono text-[11px] text-[#9c9c9d]">
+              <span className="font-mono text-[11px] text-neutral-500">
                 Use ← / → arrow keys
               </span>
             </div>
@@ -493,7 +487,7 @@ export function ReviewPage() {
                   key={row.moveNumber}
                   className="grid grid-cols-[36px_1fr_1fr] items-center gap-1.5 text-sm"
                 >
-                  <span className="font-mono text-xs text-[#9c9c9d]">{row.moveNumber}.</span>
+                  <span className="font-mono text-xs text-neutral-500">{row.moveNumber}.</span>
 
                   {row.white ? (
                     <button
@@ -505,8 +499,8 @@ export function ReviewPage() {
                       className={cn(
                         "flex cursor-pointer items-center justify-between rounded-lg border px-2.5 py-1.5 font-mono text-xs transition",
                         activePly === row.white.ply
-                          ? "border-[#ffb347]/60 bg-white/12 text-white"
-                          : "border-transparent bg-white/[0.02] text-[#d4d4d6] hover:bg-white/[0.06]",
+                          ? "border-[#8B5CF6]/70 bg-[#8B5CF6]/15 text-white"
+                          : "border-transparent bg-white/[0.02] text-neutral-300 hover:bg-white/[0.06]",
                       )}
                     >
                       <span>{row.white.san}</span>
@@ -533,8 +527,8 @@ export function ReviewPage() {
                       className={cn(
                         "flex cursor-pointer items-center justify-between rounded-lg border px-2.5 py-1.5 font-mono text-xs transition",
                         activePly === row.black.ply
-                          ? "border-[#ffb347]/60 bg-white/12 text-white"
-                          : "border-transparent bg-white/[0.02] text-[#d4d4d6] hover:bg-white/[0.06]",
+                          ? "border-[#8B5CF6]/70 bg-[#8B5CF6]/15 text-white"
+                          : "border-transparent bg-white/[0.02] text-neutral-300 hover:bg-white/[0.06]",
                       )}
                     >
                       <span>{row.black.san}</span>
@@ -558,15 +552,15 @@ export function ReviewPage() {
           {/* PGN & Chess.com Import */}
           <div className="glass-panel rounded-2xl p-4">
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-              <div className="inline-flex rounded-full border border-white/10 bg-black/40 p-0.5">
+              <div className="inline-flex rounded-full border border-white/10 bg-black/50 p-0.5">
                 <button
                   type="button"
                   onClick={() => setImportMode("chesscom")}
                   className={cn(
                     "cursor-pointer rounded-full px-3 py-1 font-mono text-[11px] font-medium transition",
                     importMode === "chesscom"
-                      ? "bg-[#ff781e] text-white"
-                      : "text-[#9c9c9d] hover:text-white",
+                      ? "bg-[#8B5CF6] text-white"
+                      : "text-neutral-400 hover:text-white",
                   )}
                 >
                   Chess.com
@@ -577,8 +571,8 @@ export function ReviewPage() {
                   className={cn(
                     "cursor-pointer rounded-full px-3 py-1 font-mono text-[11px] font-medium transition",
                     importMode === "pgn"
-                      ? "bg-[#ff781e] text-white"
-                      : "text-[#9c9c9d] hover:text-white",
+                      ? "bg-[#8B5CF6] text-white"
+                      : "text-neutral-400 hover:text-white",
                   )}
                 >
                   Paste PGN
@@ -592,7 +586,7 @@ export function ReviewPage() {
                     type="button"
                     disabled={isAnalyzing}
                     onClick={() => loadSampleAndReview(s.id)}
-                    className="cursor-pointer rounded-md border border-white/10 bg-white/[0.04] px-2 py-1 text-[11px] text-[#9c9c9d] transition hover:text-white disabled:opacity-50"
+                    className="cursor-pointer rounded-md border border-white/10 bg-white/[0.03] px-2 py-1 text-[11px] text-neutral-400 transition hover:text-white disabled:opacity-50"
                   >
                     {s.label.split(" (")[0]}
                   </button>
@@ -611,11 +605,11 @@ export function ReviewPage() {
                   onChange={(e) => setPgnInput(e.target.value)}
                   rows={4}
                   placeholder="Paste PGN moves or headers here..."
-                  className="w-full rounded-xl border border-white/10 bg-black/50 p-3 font-mono text-xs text-white placeholder:text-[#9c9c9d]/50 focus:border-[#ff781e] focus:outline-none"
+                  className="w-full rounded-xl border border-white/10 bg-black/55 p-3 font-mono text-xs text-white placeholder:text-neutral-500 focus:border-[#8B5CF6] focus:outline-none"
                 />
 
                 {analysisError && (
-                  <p className="mt-2 rounded-lg border border-[#ff2f3a]/40 bg-[#ff2f3a]/15 px-3 py-2 text-xs text-[#ff6b4a]">
+                  <p className="mt-2 rounded-lg border border-rose-500/35 bg-rose-500/12 px-3 py-2 text-xs text-rose-400">
                     {analysisError}
                   </p>
                 )}
@@ -625,21 +619,20 @@ export function ReviewPage() {
                     type="button"
                     disabled={isAnalyzing}
                     onClick={() => loadSampleAndReview("opera-game")}
-                    className="cursor-pointer rounded-lg border border-white/12 bg-transparent px-3 py-2 text-xs font-medium text-[#9c9c9d] transition hover:text-white disabled:opacity-50"
+                    className="cursor-pointer rounded-lg border border-white/10 bg-transparent px-3 py-2 text-xs font-medium text-neutral-400 transition hover:text-white disabled:opacity-50"
                   >
                     Load Sample Game
                   </button>
 
-                  <button
-                    type="button"
+                  <ShinyBorderButton
                     disabled={isAnalyzing}
                     onClick={() => runReview(pgnInput, { forceReanalyze: true })}
-                    className="keycap-cta cursor-pointer px-4 py-2 disabled:opacity-60"
+                    className="px-5 py-2 text-xs"
                   >
                     {isAnalyzing && analysisProgress
                       ? `Analyzing ${analysisProgress.done}/${analysisProgress.total}...`
                       : "Analyze Game"}
-                  </button>
+                  </ShinyBorderButton>
                 </div>
               </>
             )}

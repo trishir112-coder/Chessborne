@@ -1,37 +1,37 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" fill="none">
   <defs>
     <radialGradient id="insGlow" cx="62%" cy="48%" r="58%">
-      <stop offset="0%" stop-color="#ff781e" stop-opacity="0.34"/>
-      <stop offset="55%" stop-color="#ff2f3a" stop-opacity="0.16"/>
-      <stop offset="100%" stop-color="#07080a" stop-opacity="0"/>
+      <stop offset="0%" stop-color="#06B6D4" stop-opacity="0.3"/>
+      <stop offset="55%" stop-color="#8B5CF6" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#030303" stop-opacity="0"/>
     </radialGradient>
     <linearGradient id="swingStroke" x1="80" y1="240" x2="720" y2="240" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#9c9c9d"/>
-      <stop offset="35%" stop-color="#ffb347"/>
-      <stop offset="70%" stop-color="#ff781e"/>
-      <stop offset="100%" stop-color="#ff2f3a"/>
+      <stop offset="0%" stop-color="#a3a3a3"/>
+      <stop offset="35%" stop-color="#8B5CF6"/>
+      <stop offset="70%" stop-color="#06B6D4"/>
+      <stop offset="100%" stop-color="#10B981"/>
     </linearGradient>
   </defs>
-  <rect width="800" height="500" fill="#0b0c10"/>
+  <rect width="800" height="500" fill="#070709"/>
   <rect width="800" height="500" fill="url(#insGlow)"/>
   <g transform="translate(64 68)">
-    <rect x="0" y="0" width="212" height="350" rx="16" fill="rgba(255,255,255,0.03)" stroke="rgba(255,255,255,0.12)" stroke-width="1.5"/>
-    <rect x="230" y="0" width="212" height="350" rx="16" fill="rgba(255,179,71,0.04)" stroke="rgba(255,179,71,0.22)" stroke-width="1.5"/>
-    <rect x="460" y="0" width="212" height="350" rx="16" fill="rgba(255,120,30,0.05)" stroke="rgba(255,120,30,0.28)" stroke-width="1.5"/>
-    <text x="20" y="42" fill="#e6e6e6" font-family="monospace" font-size="16" font-weight="700" letter-spacing="1.2">OPENING</text>
-    <text x="250" y="42" fill="#ffb347" font-family="monospace" font-size="16" font-weight="700" letter-spacing="1.2">MIDDLEGAME</text>
-    <text x="480" y="42" fill="#ff781e" font-family="monospace" font-size="16" font-weight="700" letter-spacing="1.2">ENDGAME</text>
+    <rect x="0" y="0" width="212" height="350" rx="16" fill="rgba(255,255,255,0.025)" stroke="rgba(255,255,255,0.10)" stroke-width="1.5"/>
+    <rect x="230" y="0" width="212" height="350" rx="16" fill="rgba(139,92,246,0.05)" stroke="rgba(139,92,246,0.28)" stroke-width="1.5"/>
+    <rect x="460" y="0" width="212" height="350" rx="16" fill="rgba(6,182,212,0.05)" stroke="rgba(6,182,212,0.28)" stroke-width="1.5"/>
+    <text x="20" y="42" fill="#e5e5e5" font-family="monospace" font-size="16" font-weight="700" letter-spacing="1.2">OPENING</text>
+    <text x="250" y="42" fill="#a78bfa" font-family="monospace" font-size="16" font-weight="700" letter-spacing="1.2">MIDDLEGAME</text>
+    <text x="480" y="42" fill="#22d3ee" font-family="monospace" font-size="16" font-weight="700" letter-spacing="1.2">ENDGAME</text>
     <!-- Zero baseline -->
-    <line x1="18" y1="194" x2="654" y2="194" stroke="rgba(255,255,255,0.18)" stroke-width="1.5" stroke-dasharray="6 6"/>
+    <line x1="18" y1="194" x2="654" y2="194" stroke="rgba(255,255,255,0.16)" stroke-width="1.5" stroke-dasharray="6 6"/>
     <!-- Swing curve -->
     <path d="M22 194 C80 188, 120 174, 180 182 C230 190, 275 130, 336 134 C385 138, 420 264, 474 256 C528 248, 578 106, 650 92" stroke="url(#swingStroke)" stroke-width="5" stroke-linecap="round"/>
-    <circle cx="336" cy="134" r="8" fill="#ffb347"/>
-    <circle cx="474" cy="256" r="9" fill="#ff2f3a"/>
-    <circle cx="474" cy="256" r="18" stroke="#ff2f3a" stroke-opacity="0.5" stroke-width="2.5"/>
-    <circle cx="650" cy="92" r="8" fill="#ffb347"/>
+    <circle cx="336" cy="134" r="8" fill="#8B5CF6"/>
+    <circle cx="474" cy="256" r="9" fill="#f43f5e"/>
+    <circle cx="474" cy="256" r="18" stroke="#f43f5e" stroke-opacity="0.45" stroke-width="2.5"/>
+    <circle cx="650" cy="92" r="8" fill="#10B981"/>
     <!-- Large clear phase percentages -->
     <text x="20" y="324" fill="#ffffff" font-family="monospace" font-size="36" font-weight="700">96%</text>
-    <text x="250" y="324" fill="#ffb347" font-family="monospace" font-size="36" font-weight="700">84%</text>
-    <text x="480" y="324" fill="#ff781e" font-family="monospace" font-size="36" font-weight="700">91%</text>
+    <text x="250" y="324" fill="#a78bfa" font-family="monospace" font-size="36" font-weight="700">84%</text>
+    <text x="480" y="324" fill="#10B981" font-family="monospace" font-size="36" font-weight="700">91%</text>
   </g>
 </svg>

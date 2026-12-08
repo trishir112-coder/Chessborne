@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { Chess, type Color, type PieceSymbol } from "chess.js";
 import { Eraser, RotateCcw, Trash2, X } from "lucide-react";
+import { ShinyBorderButton } from "./ui/shiny-border-button";
 import { ChessPieceSvg } from "./chess-pieces";
 import { cn } from "@/lib/utils";
 
@@ -167,8 +168,8 @@ export function BoardEditorModal({ initialFen, onApply, onClose }: BoardEditorMo
                       type="button"
                       onClick={() => handleSquareClick(r, c)}
                       className={cn(
-                        "relative flex cursor-pointer items-center justify-center transition hover:ring-1 hover:ring-inset hover:ring-[#ffb347]/70",
-                        isLight ? "bg-[#2a2c36]" : "bg-[#16171d]",
+                        "relative flex cursor-pointer items-center justify-center transition hover:ring-1 hover:ring-inset hover:ring-[#8B5CF6]/80",
+                        isLight ? "bg-[#252630]" : "bg-[#121318]",
                       )}
                       title={`${FILES[c]}${RANKS[r]}`}
                     >
@@ -200,7 +201,7 @@ export function BoardEditorModal({ initialFen, onApply, onClose }: BoardEditorMo
                       className={cn(
                         "flex aspect-square cursor-pointer items-center justify-center rounded-lg border transition",
                         active
-                          ? "border-[#ffb347] bg-[#ffb347]/20"
+                          ? "border-[#8B5CF6] bg-[#8B5CF6]/20"
                           : "border-white/10 bg-white/[0.04] hover:border-white/25",
                       )}
                       title={item.label}
@@ -218,8 +219,8 @@ export function BoardEditorModal({ initialFen, onApply, onClose }: BoardEditorMo
                   className={cn(
                     "inline-flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition",
                     selectedBrush === "erase"
-                      ? "border-[#ff2f3a] bg-[#ff2f3a]/20 text-white"
-                      : "border-white/10 bg-white/[0.04] text-[#9c9c9d] hover:text-white",
+                      ? "border-[#06B6D4] bg-[#06B6D4]/20 text-white"
+                      : "border-white/10 bg-white/[0.04] text-neutral-400 hover:text-white",
                   )}
                 >
                   <Eraser className="size-3.5" />
@@ -283,8 +284,8 @@ export function BoardEditorModal({ initialFen, onApply, onClose }: BoardEditorMo
                       className={cn(
                         "flex-1 cursor-pointer rounded-md border py-1 font-mono text-xs transition",
                         castling[flag]
-                          ? "border-[#ffb347]/60 bg-[#ffb347]/15 text-white"
-                          : "border-white/10 bg-white/[0.03] text-[#9c9c9d]",
+                          ? "border-[#8B5CF6]/60 bg-[#8B5CF6]/20 text-white"
+                          : "border-white/10 bg-white/[0.03] text-neutral-400",
                       )}
                     >
                       {flag}
@@ -312,23 +313,19 @@ export function BoardEditorModal({ initialFen, onApply, onClose }: BoardEditorMo
                     // allow typing incomplete FEN
                   }
                 }}
-                className="mt-1.5 w-full rounded-lg border border-white/10 bg-black/50 px-2.5 py-2 font-mono text-[11px] text-white outline-none focus:border-[#ffb347]"
+                className="mt-1.5 w-full rounded-lg border border-white/10 bg-black/55 px-2.5 py-2 font-mono text-[11px] text-white outline-none focus:border-[#8B5CF6]"
               />
             </div>
 
             {error && (
-              <p className="rounded-lg border border-[#ff2f3a]/40 bg-[#ff2f3a]/15 px-3 py-2 text-xs text-[#ff6b4a]">
+              <p className="rounded-lg border border-rose-500/40 bg-rose-500/15 px-3 py-2 text-xs text-rose-400">
                 {error}
               </p>
             )}
 
-            <button
-              type="button"
-              onClick={handleApply}
-              className="keycap-cta mt-auto cursor-pointer px-4 py-2.5 text-center"
-            >
+            <ShinyBorderButton onClick={handleApply} wrapperClassName="mt-auto w-full">
               Load Position on Board
-            </button>
+            </ShinyBorderButton>
           </div>
         </div>
       </div>

@@ -319,12 +319,14 @@ export function BoardPage() {
   const gameState = useMemo(() => new Chess(currentFen), [currentFen]);
 
   return (
-    <main className="relative z-10 mx-auto max-w-7xl px-4 pb-16 pt-24 sm:px-6">
+    <main className="relative z-10 mx-auto max-w-7xl px-4 pb-16 pt-28 sm:px-6">
       {/* Header */}
-      <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-white">Analysis Board</h1>
-          <p className="font-mono text-xs text-[#9c9c9d]">
+          <h1 className="font-serif text-[34px] font-normal leading-tight tracking-[-0.02em] text-white">
+            Analysis Board
+          </h1>
+          <p className="font-mono text-xs text-neutral-400">
             {localOpening.matchedPlies > 0
               ? `${localOpening.eco} · ${localOpening.name}`
               : `${gameState.turn() === "w" ? "White" : "Black"} to move`}
@@ -342,8 +344,8 @@ export function BoardPage() {
             className={cn(
               "inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1.5 font-mono text-[11px] transition",
               vsComputer
-                ? "border-[#ff2f3a]/60 bg-[#ff2f3a]/20 text-white"
-                : "border-white/10 bg-white/[0.04] text-[#9c9c9d] hover:text-white",
+                ? "border-[#8B5CF6]/60 bg-[#8B5CF6]/20 text-white"
+                : "border-white/10 bg-white/[0.04] text-neutral-400 hover:text-white",
             )}
           >
             <Bot className="size-3.5" />
@@ -438,7 +440,7 @@ export function BoardPage() {
               <button
                 type="button"
                 onClick={() => setEditorOpen(true)}
-                className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-[#ffb347]/35 bg-[#ffb347]/10 px-2.5 py-1.5 text-xs font-medium text-[#ffb347] transition hover:bg-[#ffb347]/20"
+                className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-[#8B5CF6]/40 bg-[#8B5CF6]/12 px-2.5 py-1.5 text-xs font-medium text-[#a78bfa] transition hover:bg-[#8B5CF6]/22"
               >
                 <Edit3 className="size-3.5" />
                 Set Up Position
@@ -471,18 +473,17 @@ export function BoardPage() {
             </div>
           </div>
 
-          <p className="text-[11px] text-[#9c9c9d]">
-            Tip: Right-click squares to highlight, or right-click drag to draw arrows (hold Shift for crimson).
+          <p className="text-[11px] text-neutral-400">
+            Tip: Right-click squares to highlight, or right-click drag to draw arrows (hold Shift for violet).
           </p>
         </div>
 
         {/* Right panel: Engine / Explorer / 7-Piece Tablebase + Move History + FEN + Comments */}
         <div className="flex flex-col gap-4">
-          {/* Play vs Computer settings bar */}
           {vsComputer && (
-            <div className="glass-panel flex flex-wrap items-center justify-between gap-3 rounded-2xl border-[#ff2f3a]/30 p-3.5">
+            <div className="glass-panel flex flex-wrap items-center justify-between gap-3 rounded-2xl border-[#8B5CF6]/35 p-3.5">
               <div className="flex items-center gap-2">
-                <Bot className="size-4 text-[#ff2f3a]" />
+                <Bot className="size-4 text-[#a78bfa]" />
                 <span className="text-xs font-medium text-white">Engine plays as:</span>
                 {(["w", "b"] as const).map((c) => (
                   <button
@@ -492,15 +493,15 @@ export function BoardPage() {
                     className={cn(
                       "cursor-pointer rounded-md border px-2.5 py-1 text-xs transition",
                       computerColor === c
-                        ? "border-[#ff2f3a] bg-[#ff2f3a]/20 text-white"
-                        : "border-white/10 text-[#9c9c9d]",
+                        ? "border-[#8B5CF6] bg-[#8B5CF6]/20 text-white"
+                        : "border-white/10 text-neutral-400",
                     )}
                   >
                     {c === "w" ? "White" : "Black"}
                   </button>
                 ))}
               </div>
-              <label className="flex items-center gap-2 font-mono text-xs text-[#9c9c9d]">
+              <label className="flex items-center gap-2 font-mono text-xs text-neutral-400">
                 Skill {computerSkill}/20
                 <input
                   type="range"
@@ -508,7 +509,7 @@ export function BoardPage() {
                   max={20}
                   value={computerSkill}
                   onChange={(e) => setComputerSkill(parseInt(e.target.value, 10))}
-                  className="accent-[#ff2f3a]"
+                  className="accent-[#8B5CF6]"
                 />
               </label>
             </div>
@@ -536,8 +537,8 @@ export function BoardPage() {
                     className={cn(
                       "inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition",
                       active
-                        ? "border-[#ffb347]/50 bg-[#ffb347]/15 text-white"
-                        : "border-white/10 bg-white/[0.03] text-[#9c9c9d] hover:text-white",
+                        ? "border-[#8B5CF6]/55 bg-[#8B5CF6]/18 text-white"
+                        : "border-white/10 bg-white/[0.03] text-neutral-400 hover:text-white",
                     )}
                   >
                     <Icon className="size-3.5" />
@@ -582,7 +583,7 @@ export function BoardPage() {
                         key={line.multipv}
                         type="button"
                         onClick={() => line.pvUci[0] && playUciMove(line.pvUci[0])}
-                        className="flex w-full cursor-pointer items-center gap-3 rounded-xl border border-white/8 bg-white/[0.03] px-3 py-2 text-left transition hover:border-[#ffb347]/40 hover:bg-white/[0.06]"
+                        className="flex w-full cursor-pointer items-center gap-3 rounded-xl border border-white/10 bg-white/[0.02] px-3 py-2 text-left transition hover:border-[#8B5CF6]/50 hover:bg-white/[0.05]"
                       >
                         <span
                           className={cn(
@@ -622,8 +623,8 @@ export function BoardPage() {
                       className={cn(
                         "cursor-pointer rounded-md border px-2.5 py-1 font-mono text-[11px] transition",
                         explorerSource === src.id
-                          ? "border-[#ff2f3a]/50 bg-[#ff2f3a]/15 text-white"
-                          : "border-white/10 text-[#9c9c9d] hover:text-white",
+                          ? "border-[#8B5CF6]/55 bg-[#8B5CF6]/18 text-white"
+                          : "border-white/10 text-neutral-400 hover:text-white",
                       )}
                     >
                       {src.label}
@@ -655,7 +656,7 @@ export function BoardPage() {
                 )}
 
                 {explorerError && (
-                  <p className="rounded-lg border border-[#ff6b4a]/35 bg-[#ff6b4a]/10 px-3 py-2 text-xs text-[#ff6b4a]">
+                  <p className="rounded-lg border border-rose-500/35 bg-rose-500/10 px-3 py-2 text-xs text-rose-400">
                     {explorerError}
                   </p>
                 )}
@@ -663,12 +664,12 @@ export function BoardPage() {
                 {explorerData && (
                   <div className="space-y-1.5">
                     {explorerData.opening && (
-                      <p className="font-mono text-[11px] text-[#ffb347]">
+                      <p className="font-mono text-[11px] text-[#22d3ee]">
                         {explorerData.opening.eco} · {explorerData.opening.name}
                       </p>
                     )}
                     {explorerData.moves.length === 0 ? (
-                      <p className="py-3 text-xs text-[#9c9c9d]">
+                      <p className="py-3 text-xs text-neutral-400">
                         {explorerSource === "personal"
                           ? "No matching positions in your reviewed games yet. Analyze a PGN in Review to populate Your Games."
                           : "No explorer games recorded from this position."}
@@ -684,18 +685,18 @@ export function BoardPage() {
                             key={m.uci}
                             type="button"
                             onClick={() => playUciMove(m.uci)}
-                            className="flex w-full cursor-pointer items-center gap-3 rounded-lg border border-white/8 bg-white/[0.02] px-2.5 py-1.5 transition hover:border-white/20"
+                            className="flex w-full cursor-pointer items-center gap-3 rounded-lg border border-white/10 bg-white/[0.02] px-2.5 py-1.5 transition hover:border-[#8B5CF6]/40"
                           >
                             <span className="w-12 text-left font-mono text-xs font-semibold text-white">
                               {m.san}
                             </span>
-                            <span className="w-16 text-right font-mono text-[11px] text-[#9c9c9d]">
+                            <span className="w-16 text-right font-mono text-[11px] text-neutral-400">
                               {total.toLocaleString()}
                             </span>
                             <div className="flex h-2.5 flex-1 overflow-hidden rounded-full bg-white/10">
-                              <div style={{ width: `${wPct}%` }} className="bg-[#f2f2f3]" />
-                              <div style={{ width: `${dPct}%` }} className="bg-[#9c9c9d]/60" />
-                              <div style={{ width: `${bPct}%` }} className="bg-[#ff2f3a]/80" />
+                              <div style={{ width: `${wPct}%` }} className="bg-[#f4f4f5]" />
+                              <div style={{ width: `${dPct}%` }} className="bg-neutral-500/60" />
+                              <div style={{ width: `${bPct}%` }} className="bg-[#8B5CF6]/80" />
                             </div>
                           </button>
                         );
@@ -710,28 +711,28 @@ export function BoardPage() {
             {rightTab === "tablebase" && (
               <div className="space-y-2.5">
                 {pieceCount > 7 ? (
-                  <p className="py-4 text-xs leading-relaxed text-[#9c9c9d]">
+                  <p className="py-4 text-xs leading-relaxed text-neutral-400">
                     7-Piece Syzygy Tablebase activates automatically when{" "}
                     <span className="font-mono text-white">7 or fewer pieces</span> remain on the
-                    board (currently <span className="font-mono text-[#ffb347]">{pieceCount}</span>).
+                    board (currently <span className="font-mono text-[#22d3ee]">{pieceCount}</span>).
                     Use <span className="text-white">Set Up Position</span> to test an endgame.
                   </p>
                 ) : tablebaseLoading ? (
-                  <p className="py-4 font-mono text-xs text-[#9c9c9d]">
+                  <p className="py-4 font-mono text-xs text-neutral-400">
                     Querying 7-piece Syzygy tablebase...
                   </p>
                 ) : tablebaseError ? (
-                  <p className="rounded-lg border border-[#ff6b4a]/35 bg-[#ff6b4a]/10 px-3 py-2 text-xs text-[#ff6b4a]">
+                  <p className="rounded-lg border border-rose-500/35 bg-rose-500/10 px-3 py-2 text-xs text-rose-400">
                     {tablebaseError}
                   </p>
                 ) : tablebaseData ? (
                   <>
                     <div className="flex items-center justify-between rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2">
-                      <span className="font-mono text-xs uppercase tracking-wider text-[#ffb347]">
+                      <span className="font-mono text-xs uppercase tracking-wider text-[#22d3ee]">
                         Outcome: {tablebaseData.category}
                       </span>
                       {tablebaseData.dtz !== null && (
-                        <span className="font-mono text-xs text-[#9c9c9d]">
+                        <span className="font-mono text-xs text-neutral-400">
                           DTZ {tablebaseData.dtz}
                         </span>
                       )}
@@ -742,10 +743,10 @@ export function BoardPage() {
                           key={tm.uci}
                           type="button"
                           onClick={() => playUciMove(tm.uci)}
-                          className="flex w-full cursor-pointer items-center justify-between rounded-lg border border-white/8 bg-white/[0.02] px-3 py-1.5 font-mono text-xs transition hover:border-[#ffb347]/40"
+                          className="flex w-full cursor-pointer items-center justify-between rounded-lg border border-white/10 bg-white/[0.02] px-3 py-1.5 font-mono text-xs transition hover:border-[#8B5CF6]/50"
                         >
                           <span className="font-semibold text-white">{tm.san}</span>
-                          <span className="text-[#9c9c9d]">
+                          <span className="text-neutral-400">
                             {tm.category}
                             {tm.dtz !== null ? ` · DTZ ${tm.dtz}` : ""}
                           </span>
@@ -779,8 +780,8 @@ export function BoardPage() {
                 className={cn(
                   "cursor-pointer rounded-md border px-2 py-1 font-mono text-xs transition",
                   cursor === 0
-                    ? "border-[#ffb347]/60 bg-white/12 text-white"
-                    : "border-white/10 text-[#9c9c9d]",
+                    ? "border-[#8B5CF6]/65 bg-[#8B5CF6]/15 text-white"
+                    : "border-white/10 text-neutral-400",
                 )}
               >
                 Start
@@ -798,8 +799,8 @@ export function BoardPage() {
                     className={cn(
                       "cursor-pointer rounded-md border px-2 py-1 font-mono text-xs transition",
                       cursor === plyIdx
-                        ? "border-[#ffb347]/60 bg-white/12 text-white"
-                        : "border-white/8 bg-white/[0.02] text-[#d4d4d6] hover:bg-white/[0.06]",
+                        ? "border-[#8B5CF6]/65 bg-[#8B5CF6]/15 text-white"
+                        : "border-white/10 bg-white/[0.02] text-neutral-300 hover:bg-white/[0.06]",
                     )}
                   >
                     {Math.floor(i / 2) + 1}
@@ -820,13 +821,13 @@ export function BoardPage() {
                 );
               }}
               placeholder="Add an annotation comment for this ply..."
-              className="mt-3 w-full rounded-lg border border-white/10 bg-black/45 px-3 py-1.5 text-xs text-white placeholder:text-[#9c9c9d]/60 focus:border-[#ffb347] focus:outline-none"
+              className="mt-3 w-full rounded-lg border border-white/10 bg-black/45 px-3 py-1.5 text-xs text-white placeholder:text-neutral-500 focus:border-[#8B5CF6] focus:outline-none"
             />
           </div>
 
           {/* Load / Copy FEN */}
           <div className="glass-panel rounded-2xl p-4">
-            <span className="font-mono text-[11px] uppercase tracking-wider text-[#9c9c9d]">
+            <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-neutral-500">
               FEN Position
             </span>
             <div className="mt-2 flex gap-2">
@@ -834,7 +835,7 @@ export function BoardPage() {
                 type="text"
                 value={fenInput}
                 onChange={(e) => setFenInput(e.target.value)}
-                className="min-w-0 flex-1 rounded-lg border border-white/10 bg-black/50 px-2.5 py-1.5 font-mono text-[11px] text-white focus:border-[#ffb347] focus:outline-none"
+                className="min-w-0 flex-1 rounded-lg border border-white/10 bg-black/50 px-2.5 py-1.5 font-mono text-[11px] text-white focus:border-[#8B5CF6] focus:outline-none"
               />
               <button
                 type="button"

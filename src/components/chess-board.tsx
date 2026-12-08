@@ -27,21 +27,21 @@ interface ChessBoardProps {
 function badgeTone(c: MoveClassification): { bg: string; fg: string; ring: string } {
   switch (c) {
     case "brilliant":
-      return { bg: "#ffb347", fg: "#07080a", ring: "rgba(255,179,71,0.7)" };
+      return { bg: "#06B6D4", fg: "#030303", ring: "rgba(34,211,238,0.75)" };
     case "great":
     case "best":
-      return { bg: "#ffffff", fg: "#07080a", ring: "rgba(255,255,255,0.6)" };
+      return { bg: "#10B981", fg: "#030303", ring: "rgba(16,185,129,0.7)" };
     case "excellent":
     case "good":
     case "book":
-      return { bg: "#272830", fg: "#e6e6e6", ring: "rgba(255,255,255,0.25)" };
+      return { bg: "#18181b", fg: "#e5e5e5", ring: "rgba(255,255,255,0.25)" };
     case "inaccuracy":
-      return { bg: "#ffb347", fg: "#07080a", ring: "rgba(255,179,71,0.5)" };
+      return { bg: "#8B5CF6", fg: "#ffffff", ring: "rgba(167,139,250,0.65)" };
     case "mistake":
-      return { bg: "#ff6b4a", fg: "#07080a", ring: "rgba(255,107,74,0.6)" };
+      return { bg: "#fb7185", fg: "#030303", ring: "rgba(251,113,133,0.65)" };
     case "blunder":
     case "missed_win":
-      return { bg: "#ff2f3a", fg: "#ffffff", ring: "rgba(255,47,58,0.7)" };
+      return { bg: "#f43f5e", fg: "#ffffff", ring: "rgba(244,63,94,0.75)" };
   }
 }
 
@@ -126,9 +126,6 @@ export const ChessBoard = memo(function ChessBoard({
   };
 
   const handleSquareClick = (sq: string) => {
-    if (onClearAnnotations && !selectedSquare) {
-      // left click clears user annotations gently if any exist
-    }
     if (!interactive) return;
 
     if (selectedSquare === sq) {
@@ -154,20 +151,19 @@ export const ChessBoard = memo(function ChessBoard({
   const displayRows = orientation === "w" ? [0, 1, 2, 3, 4, 5, 6, 7] : [7, 6, 5, 4, 3, 2, 1, 0];
   const displayCols = orientation === "w" ? [0, 1, 2, 3, 4, 5, 6, 7] : [7, 6, 5, 4, 3, 2, 1, 0];
 
-  const allArrows: Array<{ from: string; to: string; color: string; dashed?: boolean }> = [
-    ...(bestMoveArrow ? [{ ...bestMoveArrow, color: "#ffb347", dashed: false }] : []),
+  const allArrows: Array<{ from: string; to: string; color: string }> = [
+    ...(bestMoveArrow ? [{ ...bestMoveArrow, color: "#06B6D4" }] : []),
     ...userArrows.map((a) => ({
       from: a.from,
       to: a.to,
-      color: a.color === "crimson" ? "#ff2f3a" : a.color === "coral" ? "#ff6b4a" : "#ffb347",
-      dashed: false,
+      color: a.color === "violet" ? "#8B5CF6" : a.color === "emerald" ? "#10B981" : "#22d3ee",
     })),
   ];
 
   return (
     <div
       className={cn(
-        "relative aspect-square w-full select-none overflow-hidden rounded-2xl border border-white/12 bg-[#121318] shadow-[0_24px_60px_rgba(0,0,0,0.6)]",
+        "relative aspect-square w-full select-none overflow-hidden rounded-2xl border border-white/10 bg-[#0b0b0f] shadow-[0_24px_60px_rgba(0,0,0,0.7)]",
         className,
       )}
       onContextMenu={(e) => e.preventDefault()}
@@ -202,7 +198,7 @@ export const ChessBoard = memo(function ChessBoard({
                     if (startSq === sq) {
                       onToggleHighlight?.(sq);
                     } else {
-                      onAddArrow?.({ from: startSq, to: sq, color: e.shiftKey ? "crimson" : "amber" });
+                      onAddArrow?.({ from: startSq, to: sq, color: e.shiftKey ? "violet" : "cyan" });
                     }
                   }
                 }}
@@ -219,37 +215,30 @@ export const ChessBoard = memo(function ChessBoard({
                 }}
                 className={cn(
                   "relative flex items-center justify-center transition-colors duration-100",
-                  isLight ? "bg-[#2a2c36]" : "bg-[#16171d]",
+                  isLight ? "bg-[#252630]" : "bg-[#121318]",
                   interactive && "cursor-pointer",
                 )}
               >
-                {/* Last move warm tint */}
-                {isLast && (
-                  <div className="pointer-events-none absolute inset-0 bg-[#ffb347]/18" />
-                )}
+                {isLast && <div className="pointer-events-none absolute inset-0 bg-[#8B5CF6]/20" />}
 
-                {/* User right-click square highlight */}
                 {isHighlighted && (
-                  <div className="pointer-events-none absolute inset-0 bg-[#ff2f3a]/32 ring-1 ring-inset ring-[#ff2f3a]/60" />
+                  <div className="pointer-events-none absolute inset-0 bg-[#06B6D4]/28 ring-1 ring-inset ring-[#22d3ee]/60" />
                 )}
 
-                {/* Selected square */}
                 {isSelected && (
-                  <div className="pointer-events-none absolute inset-0 bg-[#ffb347]/28 ring-2 ring-inset ring-[#ffb347]/80" />
+                  <div className="pointer-events-none absolute inset-0 bg-[#8B5CF6]/30 ring-2 ring-inset ring-[#a78bfa]/85" />
                 )}
 
-                {/* King in check crimson radial */}
                 {isCheck && (
                   <div
                     className="pointer-events-none absolute inset-0"
                     style={{
                       background:
-                        "radial-gradient(circle, rgba(255,47,58,0.75) 0%, rgba(255,47,58,0.18) 68%, transparent 100%)",
+                        "radial-gradient(circle, rgba(244,63,94,0.75) 0%, rgba(244,63,94,0.18) 68%, transparent 100%)",
                     }}
                   />
                 )}
 
-                {/* Coordinates */}
                 {visualCol === 0 && (
                   <span className="pointer-events-none absolute left-1 top-0.5 font-mono text-[9px] font-medium text-white/35">
                     {RANKS[r]}
@@ -261,7 +250,6 @@ export const ChessBoard = memo(function ChessBoard({
                   </span>
                 )}
 
-                {/* Piece */}
                 {piece && (
                   <div
                     draggable={interactive && piece.color === chess.turn()}
@@ -276,15 +264,13 @@ export const ChessBoard = memo(function ChessBoard({
                   </div>
                 )}
 
-                {/* Legal move dot / capture ring */}
                 {legal && !legal.capture && (
-                  <span className="pointer-events-none relative z-20 h-[26%] w-[26%] rounded-full bg-white/35" />
+                  <span className="pointer-events-none relative z-20 h-[26%] w-[26%] rounded-full bg-[#a78bfa]/55" />
                 )}
                 {legal && legal.capture && (
-                  <span className="pointer-events-none absolute inset-[8%] z-20 rounded-full border-[3px] border-[#ffb347]/70" />
+                  <span className="pointer-events-none absolute inset-[8%] z-20 rounded-full border-[3px] border-[#22d3ee]/75" />
                 )}
 
-                {/* Review Classification Badge */}
                 {showClassBadge && classification && (
                   <span
                     className="pointer-events-none absolute right-0.5 top-0.5 z-30 flex h-5 min-w-5 items-center justify-center rounded-full px-1 font-mono text-[10px] font-bold shadow-md"
@@ -305,19 +291,16 @@ export const ChessBoard = memo(function ChessBoard({
 
       {/* SVG Arrow Layer */}
       {allArrows.length > 0 && (
-        <svg
-          viewBox="0 0 100 100"
-          className="pointer-events-none absolute inset-0 z-20 h-full w-full"
-        >
+        <svg viewBox="0 0 100 100" className="pointer-events-none absolute inset-0 z-20 h-full w-full">
           <defs>
-            <marker id="arrow-amber" markerWidth="4" markerHeight="4" refX="2.3" refY="2" orient="auto">
-              <path d="M0,0.4 L3.4,2 L0,3.6 Z" fill="#ffb347" />
+            <marker id="arrow-cyan" markerWidth="4" markerHeight="4" refX="2.3" refY="2" orient="auto">
+              <path d="M0,0.4 L3.4,2 L0,3.6 Z" fill="#06B6D4" />
             </marker>
-            <marker id="arrow-crimson" markerWidth="4" markerHeight="4" refX="2.3" refY="2" orient="auto">
-              <path d="M0,0.4 L3.4,2 L0,3.6 Z" fill="#ff2f3a" />
+            <marker id="arrow-violet" markerWidth="4" markerHeight="4" refX="2.3" refY="2" orient="auto">
+              <path d="M0,0.4 L3.4,2 L0,3.6 Z" fill="#8B5CF6" />
             </marker>
-            <marker id="arrow-coral" markerWidth="4" markerHeight="4" refX="2.3" refY="2" orient="auto">
-              <path d="M0,0.4 L3.4,2 L0,3.6 Z" fill="#ff6b4a" />
+            <marker id="arrow-emerald" markerWidth="4" markerHeight="4" refX="2.3" refY="2" orient="auto">
+              <path d="M0,0.4 L3.4,2 L0,3.6 Z" fill="#10B981" />
             </marker>
           </defs>
           {allArrows.map((arrow, idx) => {
@@ -329,11 +312,11 @@ export const ChessBoard = memo(function ChessBoard({
             const endX = p2.x - (dx / len) * 2.2;
             const endY = p2.y - (dy / len) * 2.2;
             const markerId =
-              arrow.color === "#ff2f3a"
-                ? "url(#arrow-crimson)"
-                : arrow.color === "#ff6b4a"
-                  ? "url(#arrow-coral)"
-                  : "url(#arrow-amber)";
+              arrow.color === "#8B5CF6"
+                ? "url(#arrow-violet)"
+                : arrow.color === "#10B981"
+                  ? "url(#arrow-emerald)"
+                  : "url(#arrow-cyan)";
             return (
               <line
                 key={`${arrow.from}-${arrow.to}-${idx}`}
@@ -342,7 +325,7 @@ export const ChessBoard = memo(function ChessBoard({
                 x2={endX}
                 y2={endY}
                 stroke={arrow.color}
-                strokeOpacity="0.82"
+                strokeOpacity="0.85"
                 strokeWidth="1.9"
                 strokeLinecap="round"
                 markerEnd={markerId}
@@ -352,9 +335,8 @@ export const ChessBoard = memo(function ChessBoard({
         </svg>
       )}
 
-      {/* Pawn Promotion Picker */}
       {pendingPromo && (
-        <div className="absolute inset-0 z-40 flex items-center justify-center bg-black/70 backdrop-blur-sm">
+        <div className="absolute inset-0 z-40 flex items-center justify-center bg-black/75 backdrop-blur-sm">
           <div className="glass-panel flex items-center gap-2 rounded-2xl p-3">
             {(["q", "r", "b", "n"] as PieceSymbol[]).map((promo) => (
               <button
@@ -364,7 +346,7 @@ export const ChessBoard = memo(function ChessBoard({
                   onMove?.(pendingPromo.from, pendingPromo.to, promo);
                   setPendingPromo(null);
                 }}
-                className="flex h-14 w-14 cursor-pointer items-center justify-center rounded-xl border border-white/10 bg-white/5 transition hover:border-[#ffb347]/60 hover:bg-white/10"
+                className="flex h-14 w-14 cursor-pointer items-center justify-center rounded-xl border border-white/10 bg-white/5 transition hover:border-[#8B5CF6]/70 hover:bg-white/10"
               >
                 <ChessPieceSvg type={promo} color={pendingPromo.color} />
               </button>
@@ -387,7 +369,6 @@ export const EvalBar = memo(function EvalBar({
   orientation?: "w" | "b";
   className?: string;
 }) {
-  // White advantage 0..100%
   let whitePct: number;
   if (mate !== null) {
     whitePct = mate > 0 ? 98 : 2;
@@ -407,30 +388,29 @@ export const EvalBar = memo(function EvalBar({
   return (
     <div
       className={cn(
-        "relative flex h-full w-7 shrink-0 flex-col overflow-hidden rounded-xl border border-white/12 bg-[#f2f2f3]",
+        "relative flex h-full w-7 shrink-0 flex-col overflow-hidden rounded-xl border border-white/10 bg-[#f4f4f5]",
         className,
       )}
       title={`Evaluation: ${label}`}
     >
-      {/* Top half */}
       <div
         className={cn(
-          "w-full transition-all duration-300 ease-out",
-          topIsWhite ? "bg-[#f2f2f3]" : "bg-[#15161c]",
+          "w-full transition-all duration-300",
+          topIsWhite ? "bg-[#f4f4f5]" : "bg-[#121216]",
         )}
-        style={{ height: `${topHeight}%` }}
+        style={{ height: `${topHeight}%`, transitionTimingFunction: "cubic-bezier(0.23, 1, 0.32, 1)" }}
       />
-      {/* Bottom half */}
       <div
         className={cn(
-          "w-full flex-1 transition-all duration-300 ease-out",
-          topIsWhite ? "bg-[#15161c]" : "bg-[#f2f2f3]",
+          "w-full flex-1 transition-all duration-300",
+          topIsWhite ? "bg-[#121216]" : "bg-[#f4f4f5]",
         )}
+        style={{ transitionTimingFunction: "cubic-bezier(0.23, 1, 0.32, 1)" }}
       />
       <span
         className={cn(
           "pointer-events-none absolute inset-x-0 text-center font-mono text-[9px] font-bold tracking-tight",
-          whitePct >= 50 ? "bottom-1.5 text-[#07080a]" : "top-1.5 text-white",
+          whitePct >= 50 ? "bottom-1.5 text-[#030303]" : "top-1.5 text-white",
         )}
       >
         {label}

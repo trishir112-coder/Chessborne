@@ -84,8 +84,8 @@ export function InsightsPage() {
 
   if (!reviewedGame) {
     return (
-      <main className="relative z-10 mx-auto flex min-h-[70vh] max-w-6xl items-center justify-center px-4 pt-24">
-        <div className="glass-panel rounded-2xl px-6 py-5 font-mono text-sm text-[#d4d4d6]">
+      <main className="relative z-10 mx-auto flex min-h-[70vh] max-w-6xl items-center justify-center px-4 pt-28">
+        <div className="glass-panel rounded-2xl px-6 py-5 font-mono text-sm text-neutral-300">
           Preparing Phase & Mistake Breakdown...
         </div>
       </main>
@@ -93,18 +93,18 @@ export function InsightsPage() {
   }
 
   return (
-    <main className="relative z-10 mx-auto max-w-6xl px-4 pb-16 pt-24 sm:px-6">
+    <main className="relative z-10 mx-auto max-w-6xl px-4 pb-16 pt-28 sm:px-6">
       {/* Header */}
       <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <span className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-wider text-[#ffb347]">
+          <span className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.2em] text-[#22d3ee]">
             <BookOpen className="size-3.5" />
             {reviewedGame.eco} · {reviewedGame.openingName}
           </span>
-          <h1 className="mt-1 text-2xl font-semibold tracking-tight text-white sm:text-3xl">
+          <h1 className="mt-1 font-serif text-[36px] font-normal leading-tight tracking-[-0.02em] text-white sm:text-[42px]">
             Phase & Mistake Breakdown
           </h1>
-          <p className="mt-1 text-xs text-[#9c9c9d]">
+          <p className="mt-1 text-xs text-neutral-400">
             {reviewedGame.white} ({reviewedGame.whiteAccuracy}%) vs. {reviewedGame.black} (
             {reviewedGame.blackAccuracy}%) · Result {reviewedGame.result}
           </p>
@@ -113,7 +113,7 @@ export function InsightsPage() {
         <button
           type="button"
           onClick={() => navigate("/review")}
-          className="cursor-pointer rounded-full border border-white/15 bg-white/[0.04] px-4 py-2 text-xs font-medium text-white transition hover:border-white/30"
+          className="cursor-pointer rounded-full border border-white/10 bg-white/[0.04] px-4 py-2 text-xs font-medium text-white transition hover:border-violet-500/40 hover:bg-white/[0.08]"
         >
           Back to Full Review
         </button>
@@ -124,18 +124,18 @@ export function InsightsPage() {
         {PHASE_META.map((phase) => {
           const stats = reviewedGame.phaseAccuracy[phase.key];
           return (
-            <div key={phase.key} className="glass-panel rounded-2xl p-5">
+            <div key={phase.key} className="glass-panel rounded-2xl p-5 hover:border-violet-500/35">
               <div className="flex items-center justify-between">
-                <span className="font-mono text-xs font-semibold uppercase tracking-wider text-white">
+                <span className="font-mono text-xs font-semibold uppercase tracking-[0.2em] text-white">
                   {phase.label}
                 </span>
-                <Compass className="size-4 text-[#ffb347]" />
+                <Compass className="size-4 text-[#a78bfa]" />
               </div>
-              <p className="mt-1 text-xs text-[#9c9c9d]">{phase.desc}</p>
+              <p className="mt-1 text-xs font-light text-neutral-400">{phase.desc}</p>
 
-              <div className="mt-4 grid grid-cols-2 gap-3 border-t border-white/8 pt-3">
+              <div className="mt-4 grid grid-cols-2 gap-3 border-t border-white/5 pt-3">
                 <div>
-                  <span className="block font-mono text-[10px] uppercase text-[#9c9c9d]">
+                  <span className="block font-mono text-[10px] uppercase tracking-[0.2em] text-neutral-500">
                     White
                   </span>
                   <span className="font-mono text-2xl font-bold text-white">
@@ -143,10 +143,10 @@ export function InsightsPage() {
                   </span>
                 </div>
                 <div>
-                  <span className="block font-mono text-[10px] uppercase text-[#9c9c9d]">
+                  <span className="block font-mono text-[10px] uppercase tracking-[0.2em] text-neutral-500">
                     Black
                   </span>
-                  <span className="font-mono text-2xl font-bold text-[#ffb347]">
+                  <span className="font-mono text-2xl font-bold text-[#22d3ee]">
                     {stats.black}%
                   </span>
                 </div>
@@ -161,16 +161,16 @@ export function InsightsPage() {
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 className="text-base font-semibold text-white">Evaluation Swing Graph</h2>
-            <p className="text-xs text-[#9c9c9d]">
+            <p className="text-xs text-neutral-400">
               Click any point or turning marker to inspect that move in Game Review.
             </p>
           </div>
           {hoveredMove && (
-            <div className="rounded-full border border-white/15 bg-black/50 px-3 py-1 font-mono text-xs text-white">
+            <div className="rounded-full border border-white/10 bg-black/60 px-3 py-1 font-mono text-xs text-white">
               {hoveredMove.moveNumber}
               {hoveredMove.color === "w" ? "." : "..."}
               {hoveredMove.san} ·{" "}
-              <span className="text-[#ffb347]">
+              <span className="text-[#22d3ee]">
                 {hoveredMove.evalAfterWhiteCp >= 0 ? "+" : ""}
                 {(hoveredMove.evalAfterWhiteCp / 100).toFixed(2)}
               </span>{" "}
@@ -188,31 +188,30 @@ export function InsightsPage() {
           >
             <defs>
               <linearGradient id="evalSwingLine" x1="0" y1="0" x2="820" y2="0" gradientUnits="userSpaceOnUse">
-                <stop offset="0%" stopColor="#9c9c9d" />
-                <stop offset="45%" stopColor="#ffb347" />
-                <stop offset="78%" stopColor="#ff6b4a" />
-                <stop offset="100%" stopColor="#ff2f3a" />
+                <stop offset="0%" stopColor="#a3a3a3" />
+                <stop offset="45%" stopColor="#8B5CF6" />
+                <stop offset="78%" stopColor="#06B6D4" />
+                <stop offset="100%" stopColor="#10B981" />
               </linearGradient>
               <linearGradient id="evalSwingFill" x1="0" y1="0" x2="0" y2="220" gradientUnits="userSpaceOnUse">
-                <stop offset="0%" stopColor="#ffb347" stopOpacity="0.28" />
-                <stop offset="50%" stopColor="#ff6b4a" stopOpacity="0.06" />
-                <stop offset="100%" stopColor="#ff2f3a" stopOpacity="0.25" />
+                <stop offset="0%" stopColor="#8B5CF6" stopOpacity="0.28" />
+                <stop offset="50%" stopColor="#06B6D4" stopOpacity="0.06" />
+                <stop offset="100%" stopColor="#8B5CF6" stopOpacity="0.22" />
               </linearGradient>
             </defs>
 
-            {/* Zero baseline */}
             <line
               x1="12"
               y1="110"
               x2="808"
               y2="110"
-              stroke="rgba(255,255,255,0.16)"
+              stroke="rgba(255,255,255,0.14)"
               strokeDasharray="4 4"
             />
-            <text x="16" y="22" fill="#9c9c9d" fontSize="10" fontFamily="monospace">
+            <text x="16" y="22" fill="#a3a3a3" fontSize="10" fontFamily="monospace">
               +7.0 White
             </text>
-            <text x="16" y="210" fill="#9c9c9d" fontSize="10" fontFamily="monospace">
+            <text x="16" y="210" fill="#a3a3a3" fontSize="10" fontFamily="monospace">
               -7.0 Black
             </text>
 
@@ -233,14 +232,17 @@ export function InsightsPage() {
                 move.classification === "blunder" || move.classification === "missed_win";
               const isMistake = move.classification === "mistake";
               const isBrilliant = move.classification === "brilliant";
+              const isBest = move.classification === "best" || move.classification === "great";
               const radius = isBlunder || isMistake || isBrilliant ? 5.5 : 3;
               const fill = isBlunder
-                ? "#ff2f3a"
+                ? "#f43f5e"
                 : isMistake
-                  ? "#ff6b4a"
+                  ? "#fb7185"
                   : isBrilliant
-                    ? "#ffb347"
-                    : "rgba(255,255,255,0.45)";
+                    ? "#06B6D4"
+                    : isBest
+                      ? "#10B981"
+                      : "rgba(255,255,255,0.45)";
               return (
                 <g
                   key={move.ply}
@@ -271,15 +273,15 @@ export function InsightsPage() {
       {/* Critical Mistakes & Turning Points List */}
       <section className="glass-panel mt-6 rounded-2xl p-5">
         <div className="mb-4 flex items-center gap-2">
-          <AlertTriangle className="size-4 text-[#ff6b4a]" />
+          <AlertTriangle className="size-4 text-[#a78bfa]" />
           <h2 className="text-base font-semibold text-white">
             Critical Turning Points & Mistakes
           </h2>
         </div>
 
         {criticalMoments.length === 0 ? (
-          <div className="flex items-center gap-2 py-4 text-sm text-[#d4d4d6]">
-            <Sparkles className="size-4 text-[#ffb347]" />
+          <div className="flex items-center gap-2 py-4 text-sm text-neutral-300">
+            <Sparkles className="size-4 text-[#10B981]" />
             Clean game! No major inaccuracies, mistakes, or blunders detected.
           </div>
         ) : (
@@ -287,7 +289,7 @@ export function InsightsPage() {
             {criticalMoments.map((m) => (
               <div
                 key={m.ply}
-                className="flex flex-col justify-between gap-3 rounded-xl border border-white/10 bg-white/[0.025] p-3.5 sm:flex-row sm:items-center"
+                className="flex flex-col justify-between gap-3 rounded-xl border border-white/10 bg-white/[0.02] p-3.5 sm:flex-row sm:items-center"
               >
                 <div className="space-y-1">
                   <div className="flex flex-wrap items-center gap-2">
@@ -300,20 +302,20 @@ export function InsightsPage() {
                       className={cn(
                         "rounded-full border px-2 py-0.5 font-mono text-[11px] font-semibold",
                         m.classification === "brilliant"
-                          ? "border-[#ffb347]/50 bg-[#ffb347]/20 text-[#ffb347]"
-                          : m.classification === "blunder" || m.classification === "missed_win"
-                            ? "border-[#ff2f3a]/50 bg-[#ff2f3a]/20 text-[#ff2f3a]"
-                            : "border-[#ff6b4a]/45 bg-[#ff6b4a]/15 text-[#ff6b4a]",
+                          ? "border-[#06B6D4]/50 bg-[#06B6D4]/18 text-[#22d3ee]"
+                          : m.classification === "inaccuracy"
+                            ? "border-[#8B5CF6]/45 bg-[#8B5CF6]/18 text-[#a78bfa]"
+                            : "border-rose-500/45 bg-rose-500/15 text-rose-400",
                       )}
                     >
                       {formatClassificationGlyph(m.classification)}{" "}
                       {formatClassificationLabel(m.classification)}
                     </span>
-                    <span className="font-mono text-[11px] uppercase text-[#9c9c9d]">
+                    <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-neutral-500">
                       {m.phase}
                     </span>
                   </div>
-                  <p className="text-xs leading-relaxed text-[#d4d4d6]">{m.coachNote}</p>
+                  <p className="text-xs font-light leading-relaxed text-neutral-300">{m.coachNote}</p>
                 </div>
 
                 <div className="flex shrink-0 items-center gap-2">
@@ -323,7 +325,7 @@ export function InsightsPage() {
                       jumpToReviewPly(m.ply);
                       navigate("/review");
                     }}
-                    className="cursor-pointer rounded-lg border border-white/15 bg-white/[0.05] px-3 py-1.5 text-xs font-medium text-white transition hover:bg-white/12"
+                    className="cursor-pointer rounded-lg border border-white/10 bg-white/[0.05] px-3 py-1.5 text-xs font-medium text-white transition hover:bg-white/12"
                   >
                     Inspect in Review
                   </button>
@@ -333,7 +335,7 @@ export function InsightsPage() {
                       sendPositionToBoard(m.fenBefore);
                       navigate("/board");
                     }}
-                    className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-[#ffb347]/35 bg-[#ffb347]/12 px-3 py-1.5 text-xs font-medium text-[#ffb347] transition hover:bg-[#ffb347]/22"
+                    className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-[#8B5CF6]/40 bg-[#8B5CF6]/15 px-3 py-1.5 text-xs font-medium text-[#a78bfa] transition hover:bg-[#8B5CF6]/25"
                   >
                     <Send className="size-3" />
                     Board

@@ -28,7 +28,7 @@ export interface NotchedProjectCardProps {
 const DISC = 64;
 const BLOCK = 80;
 const FILLET = 28;
-const OUTER_RADIUS = 28;
+const OUTER_RADIUS = 22;
 const NOTCH_RADIUS = BLOCK - DISC / 2; // 48px concentric curve around the 64px disc
 
 function buildNotchMaskDataUri(width: number, height: number): string {
@@ -71,7 +71,7 @@ export function NotchedProjectCard({
   screen,
   dim = screen ? 0.45 : 0,
   monochrome = false,
-  accent = "#ff781e",
+  accent = "#8B5CF6",
   accentForeground = "#ffffff",
   coverClassName,
   compact = false,
@@ -105,24 +105,25 @@ export function NotchedProjectCard({
   const maskUrl = React.useMemo(() => buildNotchMaskDataUri(size.w, size.h), [size.w, size.h]);
 
   const tone = monochrome
-    ? "grayscale transition-[filter,transform] duration-500 group-hover:grayscale-0 group-focus-visible:grayscale-0"
-    : "transition-transform duration-500";
+    ? "grayscale transition-[filter,transform] duration-300 group-hover:grayscale-0 group-focus-visible:grayscale-0"
+    : "transition-transform duration-300";
 
   return (
     <Link
       to={href}
       onClick={onClick}
       className={cn(
-        "group flex h-full flex-col rounded-[28px] outline-none focus-visible:ring-2 focus-visible:ring-[#ff781e] focus-visible:ring-offset-4 focus-visible:ring-offset-[#07080a]",
+        "group flex h-full flex-col rounded-3xl border border-white/5 bg-white/[0.02] p-5 outline-none transition-[transform,border-color,box-shadow] duration-300 hover:-translate-y-2 hover:border-violet-500/40 hover:shadow-[0_0_24px_-10px_rgba(139,92,246,0.45)] focus-visible:ring-2 focus-visible:ring-[#8B5CF6] focus-visible:ring-offset-4 focus-visible:ring-offset-[#030303]",
         className,
       )}
+      style={{ transitionTimingFunction: "cubic-bezier(0.23, 1, 0.32, 1)" }}
     >
       <div className={cn("relative", coverClassName && "flex-1")}>
-        {/* True transparent SVG mask cuts out bottom-right concave notch over KineticGrid */}
+        {/* True transparent SVG mask cuts out bottom-right concave notch over #030303 + ambient glow */}
         <div
           ref={boxRef}
           className={cn(
-            "relative overflow-hidden rounded-[28px] bg-[#0c0d11]/90",
+            "relative overflow-hidden rounded-[22px] bg-[#070709]",
             coverClassName ?? "aspect-[4/3]",
           )}
           style={{
@@ -140,12 +141,13 @@ export function NotchedProjectCard({
             className={cn(
               "absolute inset-0 h-full w-full object-cover",
               tone,
-              !screen && "group-hover:scale-[1.035]",
+              !screen && "group-hover:scale-[1.03]",
             )}
+            style={{ transitionTimingFunction: "cubic-bezier(0.23, 1, 0.32, 1)" }}
           />
           <div
             aria-hidden
-            className="pointer-events-none absolute inset-0 rounded-[28px] border border-white/12 transition-colors duration-300 group-hover:border-[#ff781e]/35"
+            className="pointer-events-none absolute inset-0 rounded-[22px] border border-white/10 transition-colors duration-300 group-hover:border-violet-400/30"
           />
           {dim > 0 && (
             <div
@@ -159,7 +161,7 @@ export function NotchedProjectCard({
               src={screen.src}
               alt={screen.alt}
               className={cn(
-                "absolute bottom-0 right-0 w-[82%] origin-bottom-right drop-shadow-[0_18px_40px_rgba(0,0,0,0.5)] group-hover:scale-[1.07]",
+                "absolute bottom-0 right-0 w-[82%] origin-bottom-right drop-shadow-[0_18px_40px_rgba(0,0,0,0.5)] group-hover:scale-[1.06]",
                 tone,
                 screen.className,
               )}
@@ -167,24 +169,25 @@ export function NotchedProjectCard({
           )}
           {badge && (
             <div className="pointer-events-none absolute inset-x-0 top-0 flex justify-center pt-4">
-              <span className="rounded-full border border-white/25 bg-black/65 px-3 py-1 font-mono text-[11px] font-medium tracking-wider text-white">
+              <span className="rounded-full border border-white/15 bg-black/65 px-3 py-1 font-mono text-[10px] font-medium uppercase tracking-[0.2em] text-white">
                 {badge}
               </span>
             </div>
           )}
         </div>
 
-        {/* Circular arrow disc inside transparent notch — lights up warm orange on hover */}
+        {/* Circular arrow disc inside transparent notch — lights up Violet #8B5CF6 on hover */}
         <span
           aria-hidden
           className={cn(
-            "absolute bottom-0 right-0 flex items-center justify-center rounded-full border border-white/15 bg-[#16171d]/95 text-[#e6e6e6] transition-[background-color,color,transform,border-color,box-shadow] duration-300 group-hover:scale-105 group-hover:border-transparent group-hover:shadow-[0_0_24px_rgba(255,120,30,0.45)]",
+            "absolute bottom-0 right-0 flex items-center justify-center rounded-full border border-white/10 bg-[#0d0d11] text-neutral-300 transition-[background-color,color,transform,border-color,box-shadow] duration-300 group-hover:scale-105 group-hover:border-transparent group-hover:shadow-[0_0_20px_rgba(139,92,246,0.5)]",
             "group-hover:bg-[var(--card-accent)] group-hover:text-[var(--card-accent-fg)]",
           )}
           style={
             {
               width: DISC,
               height: DISC,
+              transitionTimingFunction: "cubic-bezier(0.23, 1, 0.32, 1)",
               "--card-accent": accent,
               "--card-accent-fg": accentForeground,
             } as React.CSSProperties
@@ -196,14 +199,14 @@ export function NotchedProjectCard({
 
       <h3
         className={cn(
-          "font-medium tracking-tight text-white transition-colors",
-          compact ? "mt-3.5 text-xl" : "mt-4 text-2xl",
+          "font-serif text-[32px] font-normal leading-tight tracking-tight text-white",
+          compact ? "mt-4" : "mt-5",
         )}
       >
         {title}
       </h3>
       {description && (
-        <p className={cn("text-sm leading-relaxed text-[#9c9c9d]", compact ? "mt-1.5" : "mt-2")}>
+        <p className={cn("text-sm font-light leading-relaxed text-neutral-400", compact ? "mt-1.5" : "mt-2")}>
           {description}
         </p>
       )}
@@ -212,7 +215,7 @@ export function NotchedProjectCard({
           {tags.map((t, i) => (
             <li
               key={`${t}-${i}`}
-              className="rounded-md border border-white/10 bg-[#141519]/90 px-2.5 py-1 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#e6e6e6]"
+              className="rounded-md border border-white/10 bg-white/[0.04] px-2.5 py-1 font-mono text-[10px] font-medium uppercase tracking-[0.15em] text-neutral-300"
             >
               {t}
             </li>

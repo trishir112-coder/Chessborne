@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { ArrowRight, Clock, Loader2, Search, User } from "lucide-react";
+import { ShinyBorderButton } from "@/components/ui/shiny-border-button";
 import { useChess } from "@/context/chess-context";
 import {
   fetchRecentChessComGames,
@@ -22,11 +23,11 @@ function loadSavedUsername(): string {
 function outcomeChip(outcome: ChessComOutcome): { letter: string; cls: string } {
   switch (outcome) {
     case "win":
-      return { letter: "W", cls: "border-[#ffb347]/50 bg-[#ffb347]/18 text-[#ffb347]" };
+      return { letter: "W", cls: "border-[#10B981]/45 bg-[#10B981]/15 text-[#10B981]" };
     case "draw":
-      return { letter: "D", cls: "border-white/20 bg-white/[0.07] text-[#d4d4d6]" };
+      return { letter: "D", cls: "border-white/15 bg-white/[0.06] text-neutral-300" };
     case "loss":
-      return { letter: "L", cls: "border-[#ff2f3a]/50 bg-[#ff2f3a]/18 text-[#ff6b4a]" };
+      return { letter: "L", cls: "border-rose-500/35 bg-rose-500/12 text-rose-400" };
   }
 }
 
@@ -97,48 +98,43 @@ export function ChesscomImporter({
 
   return (
     <div className={cn("w-full", className)}>
-      <form onSubmit={handleFetch} className="flex flex-col gap-2 sm:flex-row">
+      <form onSubmit={handleFetch} className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
         <div className="relative min-w-0 flex-1">
-          <User className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-[#9c9c9d]" />
+          <User className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-neutral-500" />
           <input
             type="text"
             value={username}
             onChange={(e) => setUsername(e.target.value)}
             placeholder="Enter Chess.com username (e.g. Hikaru)..."
             aria-label="Chess.com username"
-            className="w-full rounded-xl border border-white/12 bg-black/55 py-2.5 pl-9 pr-3 font-mono text-xs text-white placeholder:text-[#9c9c9d]/60 focus:border-[#ff781e] focus:outline-none sm:text-sm"
+            className="w-full rounded-full border border-white/10 bg-black/60 py-2.5 pl-10 pr-4 font-mono text-xs text-white placeholder:text-neutral-500 focus:border-[#8B5CF6] focus:outline-none sm:text-sm"
           />
         </div>
-        <button
-          type="submit"
-          disabled={loading}
-          className="keycap-cta inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 px-4 py-2.5 text-sm disabled:opacity-60"
-        >
+        <ShinyBorderButton type="submit" disabled={loading} className="px-6 py-2.5">
           {loading ? <Loader2 className="size-3.5 animate-spin" /> : <Search className="size-3.5" />}
           Fetch Games
-        </button>
+        </ShinyBorderButton>
       </form>
 
-      {/* Loading skeleton */}
       {loading && (
         <div className="mt-3 space-y-2">
           {[0, 1, 2].map((i) => (
             <div
               key={i}
-              className="h-12 animate-pulse rounded-xl border border-white/8 bg-white/[0.04]"
+              className="h-12 animate-pulse rounded-2xl border border-white/5 bg-white/[0.03]"
             />
           ))}
         </div>
       )}
 
       {error && (
-        <p className="mt-3 rounded-xl border border-[#ff2f3a]/40 bg-[#ff2f3a]/12 px-3 py-2 text-xs text-[#ff6b4a]">
+        <p className="mt-3 rounded-2xl border border-rose-500/35 bg-rose-500/10 px-3 py-2 text-xs text-rose-400">
           {error}
         </p>
       )}
 
       {!loading && !error && hasSearched && games.length === 0 && (
-        <p className="mt-3 py-3 text-center text-xs text-[#9c9c9d]">
+        <p className="mt-3 py-3 text-center text-xs text-neutral-400">
           No recent standard chess games found for this player.
         </p>
       )}
@@ -165,7 +161,8 @@ export function ChesscomImporter({
                     handleAnalyzeClick(g);
                   }
                 }}
-                className="group/row flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-white/10 bg-[#111216]/90 px-3 py-2 transition hover:border-[#ff781e]/50 hover:bg-[#17181f]"
+                className="group/row flex cursor-pointer items-center justify-between gap-3 rounded-2xl border border-white/5 bg-white/[0.02] px-3.5 py-2.5 transition duration-200 hover:border-violet-500/40 hover:bg-white/[0.04]"
+                style={{ transitionTimingFunction: "cubic-bezier(0.23, 1, 0.32, 1)" }}
               >
                 <div className="min-w-0 flex-1 text-left">
                   <div className="flex flex-wrap items-center gap-2">
@@ -181,22 +178,22 @@ export function ChesscomImporter({
                     <span
                       className={cn(
                         "inline-block h-2 w-2 shrink-0 rounded-full border border-white/30",
-                        g.userColor === "w" ? "bg-[#f5f5f4]" : "bg-[#18191f]",
+                        g.userColor === "w" ? "bg-white" : "bg-neutral-900",
                       )}
                       title={g.userColor === "w" ? "Played White" : "Played Black"}
                     />
                     <span className="truncate text-xs font-medium text-white">
                       vs {g.opponent}
                     </span>
-                    <span className="font-mono text-[11px] text-[#9c9c9d]">
+                    <span className="font-mono text-[11px] text-neutral-400">
                       ({g.opponentRating})
                     </span>
-                    <span className="rounded border border-white/10 bg-white/[0.04] px-1.5 py-0.5 font-mono text-[10px] uppercase text-[#d4d4d6]">
+                    <span className="rounded border border-white/10 bg-white/[0.04] px-1.5 py-0.5 font-mono text-[10px] uppercase text-neutral-300">
                       {g.timeClass}
                     </span>
                   </div>
 
-                  <div className="mt-1 flex flex-wrap items-center gap-2 text-[11px] text-[#9c9c9d]">
+                  <div className="mt-1 flex flex-wrap items-center gap-2 text-[11px] text-neutral-400">
                     <span className="inline-flex items-center gap-1 font-mono">
                       <Clock className="size-3" />
                       {g.timeControlLabel}
@@ -208,7 +205,7 @@ export function ChesscomImporter({
                   </div>
                 </div>
 
-                <span className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-[#ff781e]/40 bg-[#ff781e]/12 px-2.5 py-1 font-mono text-[11px] font-medium text-[#ffb347] transition group-hover/row:bg-[#ff781e] group-hover/row:text-white">
+                <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-[#8B5CF6]/40 bg-[#8B5CF6]/15 px-3 py-1 font-mono text-[11px] font-medium text-[#a78bfa] transition group-hover/row:bg-[#8B5CF6] group-hover/row:text-white">
                   {analyzingId === g.id ? "Loading..." : "Analyze"}
                   <ArrowRight className="size-3" />
                 </span>
