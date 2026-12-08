@@ -4,6 +4,9 @@ dist
 dist-ssr
 *.local
 
+# Generated Stockfish binaries (copied from node_modules/stockfish/bin during dev/build)
+public/engine/
+
 # Logs
 npm-debug.log*
 yarn-debug.log*

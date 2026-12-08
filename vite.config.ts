@@ -21,6 +21,9 @@ export default defineConfig({
   },
   server: {
     headers: crossOriginIsolationHeaders,
+    watch: {
+      ignored: ["**/public/engine/**"],
+    },
   },
   preview: {
     headers: crossOriginIsolationHeaders,
