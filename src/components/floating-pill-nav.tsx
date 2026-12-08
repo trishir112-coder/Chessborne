@@ -29,21 +29,17 @@ export function FloatingPillNav({ onAnalyzePgnClick }: FloatingPillNavProps) {
           boxShadow: "0 16px 40px rgba(0, 0, 0, 0.55)",
         }}
       >
-        {/* Left: 16px Violet-to-Cyan glowing emblem + Instrument Serif Chessborne wordmark */}
+        {/* Left: Chessborne winged-knight logo + Instrument Serif wordmark */}
         <Link
           to="/"
-          className="flex shrink-0 items-center gap-2.5 rounded-full py-0.5 text-white transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8B5CF6]"
+          className="flex shrink-0 items-center gap-2 rounded-full py-0.5 text-white transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8B5CF6]"
         >
-          <span
+          <img
+            src="/logo.png"
+            alt=""
             aria-hidden="true"
-            className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full"
-            style={{
-              background: "linear-gradient(135deg, #8B5CF6 0%, #06B6D4 100%)",
-              boxShadow: "0 0 12px rgba(139, 92, 246, 0.7)",
-            }}
-          >
-            <span className="h-1.5 w-1.5 rounded-full bg-white/90" />
-          </span>
+            className="h-6 w-6 shrink-0 object-contain drop-shadow-[0_0_10px_rgba(139,92,246,0.55)]"
+          />
           <span className="font-serif text-xl font-normal tracking-tight text-white">
             Chessborne
           </span>

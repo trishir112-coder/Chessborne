@@ -9,9 +9,15 @@ export function SynapseFooter() {
           <div className="flex items-start">
             <Link
               to="/"
-              className="inline-block font-serif text-[34px] font-normal leading-none tracking-[-0.02em] text-white"
+              className="inline-flex items-center gap-2.5 font-serif text-[34px] font-normal leading-none tracking-[-0.02em] text-white"
             >
-              Chessborne
+              <img
+                src="/logo.png"
+                alt=""
+                aria-hidden="true"
+                className="h-8 w-8 shrink-0 object-contain drop-shadow-[0_0_12px_rgba(139,92,246,0.45)]"
+              />
+              <span>Chessborne</span>
             </Link>
           </div>
 
