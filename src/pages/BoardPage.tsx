@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Chess, type PieceSymbol } from "chess.js";
 import {
   ArrowLeftRight,
@@ -14,10 +14,17 @@ import {
   Undo2,
 } from "lucide-react";
 import { ChessBoard, EvalBar } from "@/components/chess-board";
-import { BoardEditorModal } from "@/components/board-editor-modal";
 import { EngineControls } from "@/components/engine-controls";
 import { useChess } from "@/context/chess-context";
-import { analyzePosition, playEngineMove } from "@/services/engine";
+import {
+  analyzePosition,
+  getCachedPositionAnalysis,
+  playEngineMove,
+} from "@/services/engine";
+
+const BoardEditorModal = lazy(() =>
+  import("@/components/board-editor-modal").then((m) => ({ default: m.BoardEditorModal })),
+);
 import { detectOpening } from "@/services/openings";
 import { evaluateFast } from "@/services/pst-evaluator";
 import {
@@ -120,6 +127,18 @@ export function BoardPage() {
     abortRef.current?.abort();
     const controller = new AbortController();
     abortRef.current = controller;
+
+    // Check instant cache first to avoid PST-to-Stockfish flicker on revisited positions
+    const cached = getCachedPositionAnalysis(currentFen, {
+      depth: 12,
+      multiPv: 3,
+      movetimeMs: 900,
+    });
+    if (cached) {
+      setAnalysis(cached);
+      setSearching(false);
+      return;
+    }
 
     // Immediate zero-latency baseline
     setAnalysis(evaluateFast(currentFen, 3));
@@ -862,15 +881,17 @@ export function BoardPage() {
       </div>
 
       {editorOpen && (
-        <BoardEditorModal
-          initialFen={currentFen}
-          onApply={(fen) => {
-            setHistory([{ fen, san: null, uci: null }]);
-            setCursor(0);
-            setBoardFen(fen);
-          }}
-          onClose={() => setEditorOpen(false)}
-        />
+        <Suspense fallback={null}>
+          <BoardEditorModal
+            initialFen={currentFen}
+            onApply={(fen) => {
+              setHistory([{ fen, san: null, uci: null }]);
+              setCursor(0);
+              setBoardFen(fen);
+            }}
+            onClose={() => setEditorOpen(false)}
+          />
+        </Suspense>
       )}
     </main>
   );

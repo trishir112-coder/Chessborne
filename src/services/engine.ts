@@ -564,6 +564,17 @@ export function setEngineThreads(count: number): void {
   stockfishManager.setThreads(count);
 }
 
+export function getCachedPositionAnalysis(
+  fen: string,
+  options: Pick<AnalyzeOptions, "depth" | "multiPv" | "movetimeMs"> = {},
+): PositionAnalysis | null {
+  const status = stockfishManager.getStatus();
+  if (status.model === "pst") return null;
+  const { depth = 10, multiPv = 3, movetimeMs } = options;
+  const cacheKey = `${status.model}:${status.threads}:${fen}|${multiPv}|${depth}|${movetimeMs ?? ""}`;
+  return evalCache.get(cacheKey) ?? null;
+}
+
 export async function analyzePosition(
   fen: string,
   options: AnalyzeOptions = {},

@@ -53,7 +53,7 @@ export function HomePage() {
         </p>
 
         {/* Tool-First Glass Quick-Import Bar */}
-        <div className="synapse-enter-3 mx-auto mt-8 w-full max-w-2xl rounded-3xl border border-white/10 bg-[#0a0a0a]/70 p-4 text-left backdrop-blur-[16px] shadow-[0_0_30px_-12px_rgba(139,92,246,0.35)]">
+        <div className="synapse-enter-3 mx-auto mt-8 w-full max-w-2xl rounded-3xl border border-white/10 bg-[#0a0a0a]/85 p-4 text-left backdrop-blur-md shadow-[0_0_30px_-12px_rgba(139,92,246,0.35)]">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2 px-1">
             <div className="inline-flex rounded-full border border-white/10 bg-black/50 p-0.5">
               <button
