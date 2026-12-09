@@ -12,6 +12,8 @@ import {
   Send,
   Sparkles,
   TrendingUp,
+  Volume2,
+  VolumeX,
 } from "lucide-react";
 import { ChessBoard, EvalBar } from "@/components/chess-board";
 import { ChesscomImporter } from "@/components/chesscom-importer";
@@ -24,6 +26,7 @@ import {
   getPerformanceTier,
 } from "@/services/coach";
 import { SAMPLE_GAMES } from "@/services/openings";
+import { isSoundEnabled, playMoveSound, setSoundEnabled } from "@/services/sounds";
 import type { MoveClassification } from "@/types/chess";
 import { cn } from "@/lib/utils";
 
@@ -70,6 +73,7 @@ export function ReviewPage() {
 
   const [orientation, setOrientation] = useState<"w" | "b">(reviewOrientation);
   const [importMode, setImportMode] = useState<"chesscom" | "pgn">("pgn");
+  const [soundOn, setSoundOn] = useState<boolean>(isSoundEnabled);
   const [retryState, setRetryState] = useState<{
     ply: number;
     status: "prompt" | "solved" | "try_again";
@@ -105,11 +109,17 @@ export function ReviewPage() {
       if (e.key === "ArrowLeft") {
         e.preventDefault();
         setRetryState(null);
-        setActivePly(Math.max(0, activePly - 1));
+        const nextPly = Math.max(0, activePly - 1);
+        setActivePly(nextPly);
+        if (nextPly > 0) playMoveSound({ san: reviewedGame.moves[nextPly - 1]?.san });
       } else if (e.key === "ArrowRight") {
         e.preventDefault();
         setRetryState(null);
-        setActivePly(Math.min(reviewedGame.moves.length, activePly + 1));
+        const nextPly = Math.min(reviewedGame.moves.length, activePly + 1);
+        setActivePly(nextPly);
+        if (nextPly > activePly) {
+          playMoveSound({ san: reviewedGame.moves[nextPly - 1]?.san });
+        }
       } else if (e.key === "Home") {
         e.preventDefault();
         setRetryState(null);
@@ -164,6 +174,7 @@ export function ReviewPage() {
     if (!played) return false;
 
     if (uci === currentMove.bestMoveUci || played.san === currentMove.bestMoveSan) {
+      playMoveSound({ san: played.san });
       setRetryState({
         ply: currentMove.ply,
         status: "solved",
@@ -362,7 +373,9 @@ export function ReviewPage() {
                 onClick={() => {
                   if (!reviewedGame) return;
                   setRetryState(null);
-                  setActivePly(Math.min(reviewedGame.moves.length, activePly + 1));
+                  const next = Math.min(reviewedGame.moves.length, activePly + 1);
+                  setActivePly(next);
+                  if (next > activePly) playMoveSound({ san: reviewedGame.moves[next - 1]?.san });
                 }}
                 disabled={!reviewedGame || activePly >= reviewedGame.moves.length}
                 className="cursor-pointer rounded-lg border border-white/10 bg-white/[0.04] p-2 text-neutral-300 transition hover:bg-white/10 hover:text-white disabled:opacity-35"
@@ -390,6 +403,19 @@ export function ReviewPage() {
             </span>
 
             <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => {
+                  const next = !soundOn;
+                  setSoundOn(next);
+                  setSoundEnabled(next);
+                }}
+                className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-white/10 bg-white/[0.04] p-1.5 text-neutral-300 transition hover:text-white"
+                aria-label={soundOn ? "Mute board sounds" : "Enable board sounds"}
+                title={soundOn ? "Sound On" : "Sound Off"}
+              >
+                {soundOn ? <Volume2 className="size-3.5 text-[#22d3ee]" /> : <VolumeX className="size-3.5" />}
+              </button>
               <button
                 type="button"
                 onClick={() => setOrientation((o) => (o === "w" ? "b" : "w"))}

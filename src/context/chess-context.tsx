@@ -1,5 +1,7 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from "react";
+import { Chess } from "chess.js";
 import type { ReviewedGame } from "@/types/chess";
+import { fetchRecentChessComGames } from "@/services/chesscom";
 import { reviewPgnGame } from "@/services/coach";
 import {
   getEngineStatus,
@@ -11,8 +13,10 @@ import {
   type EngineStatus,
 } from "@/services/engine";
 import { SAMPLE_GAMES } from "@/services/openings";
+import type { IndexedExplorerGame } from "@/services/tablebase-explorer";
 
 const STORAGE_GAMES_KEY = "chessborne:saved_games:v2";
+const STORAGE_INDEXED_KEY = "chessborne:indexed_games:v1";
 
 function loadSavedGames(): ReviewedGame[] {
   try {
@@ -27,11 +31,25 @@ function loadSavedGames(): ReviewedGame[] {
   return [];
 }
 
+function loadIndexedGames(): IndexedExplorerGame[] {
+  try {
+    const raw = localStorage.getItem(STORAGE_INDEXED_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw) as IndexedExplorerGame[];
+      if (Array.isArray(parsed)) return parsed;
+    }
+  } catch {
+    // ignore
+  }
+  return [];
+}
+
 interface ChessContextValue {
   pgnInput: string;
   setPgnInput: (pgn: string) => void;
   reviewedGame: ReviewedGame | null;
   savedGames: ReviewedGame[];
+  indexedGames: IndexedExplorerGame[];
   activePly: number;
   setActivePly: (ply: number) => void;
   reviewOrientation: "w" | "b";
@@ -51,6 +69,7 @@ interface ChessContextValue {
     opts?: { fastFallback?: boolean; forceReanalyze?: boolean; orientation?: "w" | "b" },
   ) => Promise<ReviewedGame | null>;
   loadSampleAndReview: (sampleId?: string) => Promise<ReviewedGame | null>;
+  indexChessComGames: (username: string) => Promise<number>;
   sendPositionToBoard: (fen: string) => void;
   jumpToReviewPly: (ply: number) => void;
 }
@@ -61,6 +80,7 @@ export function ChessProvider({ children }: { children: React.ReactNode }) {
   const [pgnInput, setPgnInput] = useState<string>(SAMPLE_GAMES[0].pgn);
   const [reviewedGame, setReviewedGame] = useState<ReviewedGame | null>(null);
   const [savedGames, setSavedGames] = useState<ReviewedGame[]>(loadSavedGames);
+  const [indexedGames, setIndexedGames] = useState<IndexedExplorerGame[]>(loadIndexedGames);
   const [activePly, setActivePly] = useState<number>(0);
   const [reviewOrientation, setReviewOrientation] = useState<"w" | "b">("w");
   const [boardFen, setBoardFen] = useState<string>(
@@ -79,11 +99,19 @@ export function ChessProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     try {
-      localStorage.setItem(STORAGE_GAMES_KEY, JSON.stringify(savedGames.slice(0, 12)));
+      localStorage.setItem(STORAGE_GAMES_KEY, JSON.stringify(savedGames.slice(0, 40)));
     } catch {
       // ignore
     }
   }, [savedGames]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_INDEXED_KEY, JSON.stringify(indexedGames.slice(0, 100)));
+    } catch {
+      // ignore
+    }
+  }, [indexedGames]);
 
   const useStockfish = engineStatus.model !== "pst";
 
@@ -121,7 +149,7 @@ export function ChessProvider({ children }: { children: React.ReactNode }) {
         setPgnInput(pgn);
         setSavedGames((prev) => {
           const filtered = prev.filter((g) => g.pgn.trim() !== trimmed);
-          return [result, ...filtered].slice(0, 12);
+          return [result, ...filtered].slice(0, 40);
         });
         return result;
       } catch (err) {
@@ -145,6 +173,49 @@ export function ChessProvider({ children }: { children: React.ReactNode }) {
     [runReview],
   );
 
+  const indexChessComGames = useCallback(async (username: string): Promise<number> => {
+    const games = await fetchRecentChessComGames(username, 50);
+    const parsed: IndexedExplorerGame[] = [];
+
+    for (const g of games) {
+      try {
+        const loader = new Chess();
+        loader.loadPgn(g.pgn);
+        const headers = loader.header();
+        const verbose = loader.history({ verbose: true });
+        const replay = new Chess();
+        const moves: IndexedExplorerGame["moves"] = [];
+        for (const m of verbose.slice(0, 40)) {
+          const fenBefore = replay.fen();
+          replay.move(m);
+          moves.push({
+            fenBefore,
+            uci: `${m.from}${m.to}${m.promotion ?? ""}`,
+            san: m.san,
+          });
+        }
+        parsed.push({
+          id: g.id,
+          result: headers.Result || "*",
+          moves,
+        });
+      } catch {
+        // skip unparseable PGN
+      }
+    }
+
+    setIndexedGames((prev) => {
+      const map = new Map<string, IndexedExplorerGame>();
+      for (const item of parsed) map.set(item.id, item);
+      for (const item of prev) {
+        if (!map.has(item.id)) map.set(item.id, item);
+      }
+      return Array.from(map.values()).slice(0, 100);
+    });
+
+    return parsed.length;
+  }, []);
+
   const sendPositionToBoard = useCallback((fen: string) => {
     setBoardFen(fen);
   }, []);
@@ -160,6 +231,7 @@ export function ChessProvider({ children }: { children: React.ReactNode }) {
         setPgnInput,
         reviewedGame,
         savedGames,
+        indexedGames,
         activePly,
         setActivePly,
         reviewOrientation,
@@ -176,6 +248,7 @@ export function ChessProvider({ children }: { children: React.ReactNode }) {
         analysisError,
         runReview,
         loadSampleAndReview,
+        indexChessComGames,
         sendPositionToBoard,
         jumpToReviewPly,
       }}

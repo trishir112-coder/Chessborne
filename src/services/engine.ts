@@ -74,6 +74,18 @@ function loadSavedModel(): EngineModelId {
   } catch {
     // ignore
   }
+  if (typeof navigator !== "undefined") {
+    const nav = navigator as Navigator & {
+      connection?: { saveData?: boolean; effectiveType?: string };
+    };
+    const isSaveData = Boolean(nav.connection?.saveData);
+    const isSlowNet =
+      nav.connection?.effectiveType === "2g" || nav.connection?.effectiveType === "slow-2g";
+    const isSmallScreen = typeof window !== "undefined" && window.innerWidth < 768;
+    if (isSaveData || isSlowNet || isSmallScreen) {
+      return "lite-mt";
+    }
+  }
   return "full-mt";
 }
 

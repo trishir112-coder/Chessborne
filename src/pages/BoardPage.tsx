@@ -4,14 +4,19 @@ import {
   ArrowLeftRight,
   BookOpen,
   Bot,
+  Check,
   Copy,
   Cpu,
   Database,
   Download,
   Edit3,
   Eraser,
+  GitBranch,
+  Loader2,
   RotateCcw,
   Undo2,
+  Volume2,
+  VolumeX,
 } from "lucide-react";
 import { ChessBoard, EvalBar } from "@/components/chess-board";
 import { EngineControls } from "@/components/engine-controls";
@@ -21,12 +26,9 @@ import {
   getCachedPositionAnalysis,
   playEngineMove,
 } from "@/services/engine";
-
-const BoardEditorModal = lazy(() =>
-  import("@/components/board-editor-modal").then((m) => ({ default: m.BoardEditorModal })),
-);
 import { detectOpening } from "@/services/openings";
 import { evaluateFast } from "@/services/pst-evaluator";
+import { isSoundEnabled, playMoveSound, setSoundEnabled } from "@/services/sounds";
 import {
   countFenPieces,
   fetchOpeningExplorer,
@@ -40,13 +42,157 @@ import type {
 } from "@/types/chess";
 import { cn } from "@/lib/utils";
 
-interface HistoryNode {
+const BoardEditorModal = lazy(() =>
+  import("@/components/board-editor-modal").then((m) => ({ default: m.BoardEditorModal })),
+);
+
+const START_FEN = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
+
+interface TreeNode {
+  id: string;
+  parentId: string | null;
+  childrenIds: string[];
   fen: string;
   san: string | null;
   uci: string | null;
   from?: string;
   to?: string;
+  ply: number;
+  color: "w" | "b";
   comment?: string;
+}
+
+interface TreeState {
+  rootId: string;
+  activeId: string;
+  nodes: Record<string, TreeNode>;
+}
+
+function createInitialTree(startFen: string): TreeState {
+  const turn = startFen.split(" ")[1] === "b" ? "b" : "w";
+  return {
+    rootId: "root",
+    activeId: "root",
+    nodes: {
+      root: {
+        id: "root",
+        parentId: null,
+        childrenIds: [],
+        fen: startFen,
+        san: null,
+        uci: null,
+        ply: 0,
+        color: turn === "w" ? "b" : "w",
+      },
+    },
+  };
+}
+
+function getPathToNode(nodes: Record<string, TreeNode>, targetId: string): TreeNode[] {
+  const path: TreeNode[] = [];
+  let cur: TreeNode | undefined = nodes[targetId];
+  while (cur) {
+    path.push(cur);
+    cur = cur.parentId ? nodes[cur.parentId] : undefined;
+  }
+  return path.reverse();
+}
+
+function serializeTreeToPgn(nodes: Record<string, TreeNode>, rootId: string): string {
+  const root = nodes[rootId];
+  if (!root) return "";
+
+  const headers: string[] = [];
+  if (root.fen !== START_FEN) {
+    headers.push(`[SetUp "1"]`);
+    headers.push(`[FEN "${root.fen}"]`);
+  }
+
+  function renderBranch(nodeId: string, forceMoveNum: boolean): string {
+    const node = nodes[nodeId];
+    if (!node) return "";
+    const tokens: string[] = [];
+
+    if (node.san) {
+      const moveNum = Math.ceil(node.ply / 2);
+      if (node.color === "w") {
+        tokens.push(`${moveNum}. ${node.san}`);
+      } else if (forceMoveNum) {
+        tokens.push(`${moveNum}... ${node.san}`);
+      } else {
+        tokens.push(node.san);
+      }
+      if (node.comment?.trim()) {
+        tokens.push(`{${node.comment.trim().replace(/[{}]/g, "")}}`);
+      }
+    } else if (node.comment?.trim()) {
+      tokens.push(`{${node.comment.trim().replace(/[{}]/g, "")}}`);
+    }
+
+    if (node.childrenIds.length > 0) {
+      const mainChildId = node.childrenIds[0];
+      const mainChild = nodes[mainChildId];
+      if (mainChild?.san) {
+        const moveNum = Math.ceil(mainChild.ply / 2);
+        const prefix =
+          mainChild.color === "w"
+            ? `${moveNum}. ${mainChild.san}`
+            : !node.san || Boolean(node.comment?.trim())
+              ? `${moveNum}... ${mainChild.san}`
+              : mainChild.san;
+        tokens.push(prefix);
+        if (mainChild.comment?.trim()) {
+          tokens.push(`{${mainChild.comment.trim().replace(/[{}]/g, "")}}`);
+        }
+
+        // Render sibling variations right after the main move
+        for (let i = 1; i < node.childrenIds.length; i++) {
+          const varStr = renderBranch(node.childrenIds[i], true);
+          if (varStr) tokens.push(`(${varStr})`);
+        }
+
+        // Continue down mainChild's subtree
+        const tail = renderContinuation(mainChildId);
+        if (tail) tokens.push(tail);
+      }
+    }
+
+    return tokens.join(" ");
+  }
+
+  function renderContinuation(nodeId: string): string {
+    const node = nodes[nodeId];
+    if (!node || node.childrenIds.length === 0) return "";
+    const mainChildId = node.childrenIds[0];
+    const mainChild = nodes[mainChildId];
+    if (!mainChild?.san) return "";
+
+    const parts: string[] = [];
+    const moveNum = Math.ceil(mainChild.ply / 2);
+    const needNum = mainChild.color === "w" || Boolean(node.comment?.trim()) || node.childrenIds.length > 1;
+    parts.push(
+      mainChild.color === "w"
+        ? `${moveNum}. ${mainChild.san}`
+        : needNum
+          ? `${moveNum}... ${mainChild.san}`
+          : mainChild.san,
+    );
+    if (mainChild.comment?.trim()) {
+      parts.push(`{${mainChild.comment.trim().replace(/[{}]/g, "")}}`);
+    }
+
+    for (let i = 1; i < node.childrenIds.length; i++) {
+      const varStr = renderBranch(node.childrenIds[i], true);
+      if (varStr) parts.push(`(${varStr})`);
+    }
+
+    const rest = renderContinuation(mainChildId);
+    if (rest) parts.push(rest);
+    return parts.join(" ");
+  }
+
+  const body = renderBranch(rootId, true).trim();
+  return [...headers, "", body || "*"].join("\n").trim();
 }
 
 export function BoardPage() {
@@ -54,66 +200,113 @@ export function BoardPage() {
     boardFen,
     setBoardFen,
     savedGames,
+    indexedGames,
+    indexChessComGames,
     useStockfish,
     engineStatus,
   } = useChess();
 
-  const [history, setHistory] = useState<HistoryNode[]>(() => [
-    { fen: boardFen, san: null, uci: null },
-  ]);
-  const [cursor, setCursor] = useState<number>(0);
+  const [tree, setTree] = useState<TreeState>(() => createInitialTree(boardFen));
   const [orientation, setOrientation] = useState<"w" | "b">("w");
   const [rightTab, setRightTab] = useState<"engine" | "explorer" | "tablebase">("engine");
+  const [soundOn, setSoundOn] = useState<boolean>(isSoundEnabled);
 
-  // Annotations
   const [arrows, setArrows] = useState<BoardArrow[]>([]);
   const [highlights, setHighlights] = useState<string[]>([]);
 
-  // Engine analysis state
   const [analysis, setAnalysis] = useState<PositionAnalysis>(() => evaluateFast(boardFen, 3));
   const [searching, setSearching] = useState<boolean>(false);
 
-  // Play vs Computer
   const [vsComputer, setVsComputer] = useState<boolean>(false);
   const [computerColor, setComputerColor] = useState<"w" | "b">("b");
   const [computerSkill, setComputerSkill] = useState<number>(12);
   const [engineThinking, setEngineThinking] = useState<boolean>(false);
 
-  // Opening Explorer state
   const [explorerSource, setExplorerSource] = useState<"masters" | "lichess" | "personal">("masters");
   const [ratingFilter, setRatingFilter] = useState<string>("1600,1800,2000,2200,2500");
   const [speedFilter, setSpeedFilter] = useState<string>("blitz,rapid,classical");
   const [explorerData, setExplorerData] = useState<ExplorerData | null>(null);
   const [explorerError, setExplorerError] = useState<string | null>(null);
+  const [indexUser, setIndexUser] = useState<string>(() => {
+    try {
+      return localStorage.getItem("chessborne:chesscom_username:v1") ?? "";
+    } catch {
+      return "";
+    }
+  });
+  const [indexing, setIndexing] = useState<boolean>(false);
+  const [indexNotice, setIndexNotice] = useState<string | null>(null);
 
-  // 7-Piece Tablebase state
   const [tablebaseData, setTablebaseData] = useState<TablebaseResult | null>(null);
   const [tablebaseError, setTablebaseError] = useState<string | null>(null);
   const [tablebaseLoading, setTablebaseLoading] = useState<boolean>(false);
 
-  // FEN / Editor modal
   const [fenInput, setFenInput] = useState<string>(boardFen);
   const [copiedFen, setCopiedFen] = useState<boolean>(false);
+  const [copiedPgn, setCopiedPgn] = useState<boolean>(false);
   const [editorOpen, setEditorOpen] = useState<boolean>(false);
 
   const abortRef = useRef<AbortController | null>(null);
+  const nodeCounter = useRef<number>(1);
 
-  // Sync when boardFen changes externally (e.g. "Send Position to Board")
+  const activeNode = tree.nodes[tree.activeId] ?? tree.nodes[tree.rootId];
+  const currentFen = activeNode.fen;
+
+  // Sync external boardFen updates (e.g. "Send Position to Board")
   useEffect(() => {
-    const currentNode = history[cursor];
-    if (currentNode && currentNode.fen === boardFen) return;
-    setHistory([{ fen: boardFen, san: null, uci: null }]);
-    setCursor(0);
+    const cur = tree.nodes[tree.activeId];
+    if (cur && cur.fen === boardFen) return;
+    setTree(createInitialTree(boardFen));
     setFenInput(boardFen);
     setArrows([]);
     setHighlights([]);
   }, [boardFen]);
 
-  const activeNode = history[cursor] ?? history[0];
-  const currentFen = activeNode.fen;
+  const activePath = useMemo(
+    () => getPathToNode(tree.nodes, tree.activeId),
+    [tree.nodes, tree.activeId],
+  );
+
+  // Full line visible in the primary move strip: active path + primary continuation ahead
+  const displayLine = useMemo(() => {
+    const line = [...activePath];
+    let tail = line[line.length - 1];
+    while (tail && tail.childrenIds.length > 0) {
+      const next = tree.nodes[tail.childrenIds[0]];
+      if (!next) break;
+      line.push(next);
+      tail = next;
+    }
+    return line;
+  }, [activePath, tree.nodes]);
+
+  // Collect all sibling variation branches along displayLine (excluding the child already shown on displayLine)
+  const variationBranches = useMemo(() => {
+    const branches: Array<{ parentPly: number; nodes: TreeNode[] }> = [];
+    for (let idx = 0; idx < displayLine.length; idx += 1) {
+      const pathNode = displayLine[idx];
+      const nextOnLineId = displayLine[idx + 1]?.id;
+      if (pathNode.childrenIds.length > 1) {
+        for (const childId of pathNode.childrenIds) {
+          if (childId === nextOnLineId) continue;
+          const line: TreeNode[] = [];
+          let cur: TreeNode | undefined = tree.nodes[childId];
+          while (cur) {
+            line.push(cur);
+            cur = cur.childrenIds[0] ? tree.nodes[cur.childrenIds[0]] : undefined;
+          }
+          if (line.length > 0) {
+            branches.push({ parentPly: pathNode.ply, nodes: line });
+          }
+        }
+      }
+    }
+    return branches;
+  }, [displayLine, tree.nodes]);
+
   const sanHistory = useMemo(
-    () => history.slice(1, cursor + 1).map((n) => n.san!).filter(Boolean),
-    [history, cursor],
+    () => activePath.slice(1).map((n) => n.san!).filter(Boolean),
+    [activePath],
   );
   const localOpening = useMemo(() => detectOpening(sanHistory), [sanHistory]);
   const pieceCount = useMemo(() => countFenPieces(currentFen), [currentFen]);
@@ -122,13 +315,12 @@ export function BoardPage() {
     setFenInput(currentFen);
   }, [currentFen]);
 
-  // Run Stockfish 19 Lite / PST live evaluation on currentFen
+  // Run Stockfish / cached / PST live evaluation on currentFen
   useEffect(() => {
     abortRef.current?.abort();
     const controller = new AbortController();
     abortRef.current = controller;
 
-    // Check instant cache first to avoid PST-to-Stockfish flicker on revisited positions
     const cached = getCachedPositionAnalysis(currentFen, {
       depth: 12,
       multiPv: 3,
@@ -140,7 +332,6 @@ export function BoardPage() {
       return;
     }
 
-    // Immediate zero-latency baseline
     setAnalysis(evaluateFast(currentFen, 3));
     if (!useStockfish) {
       setSearching(false);
@@ -214,6 +405,7 @@ export function BoardPage() {
       ratings: ratingFilter,
       speeds: speedFilter,
       savedGames,
+      indexedGames,
       sanHistory,
     })
       .then((res) => {
@@ -227,7 +419,16 @@ export function BoardPage() {
     return () => {
       cancelled = true;
     };
-  }, [rightTab, currentFen, explorerSource, ratingFilter, speedFilter, savedGames, sanHistory]);
+  }, [
+    rightTab,
+    currentFen,
+    explorerSource,
+    ratingFilter,
+    speedFilter,
+    savedGames,
+    indexedGames,
+    sanHistory,
+  ]);
 
   const applyMove = useCallback(
     (from: string, to: string, promotion?: PieceSymbol): boolean => {
@@ -236,16 +437,48 @@ export function BoardPage() {
         const move = chess.move({ from, to, promotion });
         if (!move) return false;
         const nextFen = chess.fen();
-        const nextNode: HistoryNode = {
-          fen: nextFen,
-          san: move.san,
-          uci: `${move.from}${move.to}${move.promotion ?? ""}`,
-          from: move.from,
-          to: move.to,
-        };
-        const trimmed = history.slice(0, cursor + 1);
-        setHistory([...trimmed, nextNode]);
-        setCursor(trimmed.length);
+        const uci = `${move.from}${move.to}${move.promotion ?? ""}`;
+
+        playMoveSound({ san: move.san, isGameOver: chess.isGameOver() });
+
+        setTree((prev) => {
+          const parent = prev.nodes[prev.activeId];
+          if (!parent) return prev;
+
+          // Reuse existing child branch if the same move was already explored
+          const existingChildId = parent.childrenIds.find((cid) => prev.nodes[cid]?.uci === uci);
+          if (existingChildId) {
+            return { ...prev, activeId: existingChildId };
+          }
+
+          const newId = `n-${nodeCounter.current++}`;
+          const newNode: TreeNode = {
+            id: newId,
+            parentId: parent.id,
+            childrenIds: [],
+            fen: nextFen,
+            san: move.san,
+            uci,
+            from: move.from,
+            to: move.to,
+            ply: parent.ply + 1,
+            color: move.color,
+          };
+
+          return {
+            ...prev,
+            activeId: newId,
+            nodes: {
+              ...prev.nodes,
+              [parent.id]: {
+                ...parent,
+                childrenIds: [...parent.childrenIds, newId],
+              },
+              [newId]: newNode,
+            },
+          };
+        });
+
         setBoardFen(nextFen);
         setArrows([]);
         setHighlights([]);
@@ -254,7 +487,7 @@ export function BoardPage() {
         return false;
       }
     },
-    [currentFen, history, cursor, setBoardFen],
+    [currentFen, setBoardFen],
   );
 
   // Play vs Computer auto-reply
@@ -296,8 +529,7 @@ export function BoardPage() {
     try {
       const chess = new Chess(fenInput.trim());
       const clean = chess.fen();
-      setHistory([{ fen: clean, san: null, uci: null }]);
-      setCursor(0);
+      setTree(createInitialTree(clean));
       setBoardFen(clean);
     } catch {
       // ignore invalid fen
@@ -305,29 +537,40 @@ export function BoardPage() {
   };
 
   const handleReset = () => {
-    const startFen = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
-    setHistory([{ fen: startFen, san: null, uci: null }]);
-    setCursor(0);
-    setBoardFen(startFen);
+    setTree(createInitialTree(START_FEN));
+    setBoardFen(START_FEN);
     setArrows([]);
     setHighlights([]);
   };
 
   const handleUndo = () => {
-    if (cursor > 0) {
-      const next = cursor - 1;
-      setCursor(next);
-      setBoardFen(history[next].fen);
+    if (activeNode.parentId && tree.nodes[activeNode.parentId]) {
+      const parent = tree.nodes[activeNode.parentId];
+      setTree((prev) => ({ ...prev, activeId: parent.id }));
+      setBoardFen(parent.fen);
     }
   };
 
   const handleExportPgn = () => {
-    const chess = new Chess(history[0].fen);
-    for (let i = 1; i <= cursor; i++) {
-      const node = history[i];
-      if (node.san) chess.move(node.san);
+    const pgn = serializeTreeToPgn(tree.nodes, tree.rootId);
+    navigator.clipboard?.writeText(pgn);
+    setCopiedPgn(true);
+    window.setTimeout(() => setCopiedPgn(false), 1500);
+  };
+
+  const handleBulkIndex = async () => {
+    const clean = indexUser.trim();
+    if (!clean) return;
+    setIndexing(true);
+    setIndexNotice(null);
+    try {
+      const count = await indexChessComGames(clean);
+      setIndexNotice(`Indexed ${count} games for ${clean}.`);
+    } catch (err) {
+      setIndexNotice(err instanceof Error ? err.message : "Failed to index games.");
+    } finally {
+      setIndexing(false);
     }
-    navigator.clipboard?.writeText(chess.pgn());
   };
 
   const bestArrow =
@@ -336,6 +579,7 @@ export function BoardPage() {
       : null;
 
   const gameState = useMemo(() => new Chess(currentFen), [currentFen]);
+  const totalPersonalGames = savedGames.length + indexedGames.length;
 
   return (
     <main className="relative z-10 mx-auto max-w-7xl px-4 pb-16 pt-28 sm:px-6">
@@ -434,8 +678,8 @@ export function BoardPage() {
               <button
                 type="button"
                 onClick={handleUndo}
-                disabled={cursor === 0}
-                className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-white/10 bg-white/[0.04] px-2.5 py-1.5 text-xs text-[#d4d4d6] transition hover:text-white disabled:opacity-35"
+                disabled={!activeNode.parentId}
+                className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-white/10 bg-white/[0.04] px-2.5 py-1.5 text-xs text-neutral-300 transition hover:text-white disabled:opacity-35"
               >
                 <Undo2 className="size-3.5" />
                 Undo
@@ -443,7 +687,7 @@ export function BoardPage() {
               <button
                 type="button"
                 onClick={handleReset}
-                className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-white/10 bg-white/[0.04] px-2.5 py-1.5 text-xs text-[#d4d4d6] transition hover:text-white"
+                className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-white/10 bg-white/[0.04] px-2.5 py-1.5 text-xs text-neutral-300 transition hover:text-white"
               >
                 <RotateCcw className="size-3.5" />
                 Reset
@@ -451,7 +695,7 @@ export function BoardPage() {
               <button
                 type="button"
                 onClick={() => setOrientation((o) => (o === "w" ? "b" : "w"))}
-                className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-white/10 bg-white/[0.04] px-2.5 py-1.5 text-xs text-[#d4d4d6] transition hover:text-white"
+                className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-white/10 bg-white/[0.04] px-2.5 py-1.5 text-xs text-neutral-300 transition hover:text-white"
               >
                 <ArrowLeftRight className="size-3.5" />
                 Flip
@@ -467,6 +711,19 @@ export function BoardPage() {
             </div>
 
             <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => {
+                  const next = !soundOn;
+                  setSoundOn(next);
+                  setSoundEnabled(next);
+                }}
+                className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-white/10 bg-white/[0.04] p-1.5 text-neutral-300 transition hover:text-white"
+                aria-label={soundOn ? "Mute board sounds" : "Enable board sounds"}
+                title={soundOn ? "Sound On" : "Sound Off"}
+              >
+                {soundOn ? <Volume2 className="size-3.5 text-[#22d3ee]" /> : <VolumeX className="size-3.5" />}
+              </button>
               {(arrows.length > 0 || highlights.length > 0) && (
                 <button
                   type="button"
@@ -474,7 +731,7 @@ export function BoardPage() {
                     setArrows([]);
                     setHighlights([]);
                   }}
-                  className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-white/10 bg-white/[0.04] px-2.5 py-1.5 text-xs text-[#9c9c9d] hover:text-white"
+                  className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-white/10 bg-white/[0.04] px-2.5 py-1.5 text-xs text-neutral-300 hover:text-white"
                 >
                   <Eraser className="size-3.5" />
                   Clear Arrows
@@ -483,11 +740,11 @@ export function BoardPage() {
               <button
                 type="button"
                 onClick={handleExportPgn}
-                className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-white/10 bg-white/[0.04] px-2.5 py-1.5 text-xs text-[#9c9c9d] hover:text-white"
-                title="Copy PGN to clipboard"
+                className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-white/10 bg-white/[0.04] px-2.5 py-1.5 text-xs text-neutral-300 hover:text-white"
+                title="Copy PGN with comments and variations"
               >
-                <Download className="size-3.5" />
-                Copy PGN
+                {copiedPgn ? <Check className="size-3.5 text-[#10B981]" /> : <Download className="size-3.5" />}
+                {copiedPgn ? "Copied PGN" : "Copy PGN"}
               </button>
             </div>
           </div>
@@ -497,7 +754,7 @@ export function BoardPage() {
           </p>
         </div>
 
-        {/* Right panel: Engine / Explorer / 7-Piece Tablebase + Move History + FEN + Comments */}
+        {/* Right panel: Engine / Explorer / 7-Piece Tablebase + Variation Tree + FEN */}
         <div className="flex flex-col gap-4">
           {vsComputer && (
             <div className="glass-panel flex flex-wrap items-center justify-between gap-3 rounded-2xl border-[#8B5CF6]/35 p-3.5">
@@ -567,10 +824,9 @@ export function BoardPage() {
               })}
             </div>
 
-            {/* Tab 1: Engine Multi-PV Lines */}
             {rightTab === "engine" && (
               <div className="space-y-2">
-                <div className="flex items-center justify-between font-mono text-[11px] text-[#9c9c9d]">
+                <div className="flex items-center justify-between font-mono text-[11px] text-neutral-400">
                   <span>
                     {analysis.source === "stockfish"
                       ? `${
@@ -586,7 +842,7 @@ export function BoardPage() {
                 </div>
 
                 {analysis.lines.length === 0 ? (
-                  <p className="py-4 text-center text-xs text-[#9c9c9d]">
+                  <p className="py-4 text-center text-xs text-neutral-400">
                     No legal continuations (game over).
                   </p>
                 ) : (
@@ -608,13 +864,13 @@ export function BoardPage() {
                           className={cn(
                             "min-w-[54px] rounded-md px-2 py-1 text-center font-mono text-xs font-semibold",
                             (line.mate ?? line.scoreCp ?? 0) >= 0
-                              ? "bg-white text-[#07080a]"
-                              : "bg-[#191a20] text-white border border-white/15",
+                              ? "bg-white text-[#030303]"
+                              : "border border-white/15 bg-[#121216] text-white",
                           )}
                         >
                           {scoreText}
                         </span>
-                        <span className="truncate font-mono text-xs text-[#d4d4d6]">
+                        <span className="truncate font-mono text-xs text-neutral-300">
                           {line.pvSan.join(" ")}
                         </span>
                       </button>
@@ -624,32 +880,65 @@ export function BoardPage() {
               </div>
             )}
 
-            {/* Tab 2: Opening Explorer */}
             {rightTab === "explorer" && (
               <div className="space-y-3">
-                <div className="flex flex-wrap items-center gap-1.5">
-                  {(
-                    [
-                      { id: "masters", label: "Masters" },
-                      { id: "lichess", label: "Player Ratings" },
-                      { id: "personal", label: "Your Games" },
-                    ] as const
-                  ).map((src) => (
-                    <button
-                      key={src.id}
-                      type="button"
-                      onClick={() => setExplorerSource(src.id)}
-                      className={cn(
-                        "cursor-pointer rounded-md border px-2.5 py-1 font-mono text-[11px] transition",
-                        explorerSource === src.id
-                          ? "border-[#8B5CF6]/55 bg-[#8B5CF6]/18 text-white"
-                          : "border-white/10 text-neutral-400 hover:text-white",
-                      )}
-                    >
-                      {src.label}
-                    </button>
-                  ))}
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    {(
+                      [
+                        { id: "masters", label: "Masters" },
+                        { id: "lichess", label: "Player Ratings" },
+                        { id: "personal", label: `Your Games (${totalPersonalGames})` },
+                      ] as const
+                    ).map((src) => (
+                      <button
+                        key={src.id}
+                        type="button"
+                        onClick={() => setExplorerSource(src.id)}
+                        className={cn(
+                          "cursor-pointer rounded-md border px-2.5 py-1 font-mono text-[11px] transition",
+                          explorerSource === src.id
+                            ? "border-[#8B5CF6]/55 bg-[#8B5CF6]/18 text-white"
+                            : "border-white/10 text-neutral-400 hover:text-white",
+                        )}
+                      >
+                        {src.label}
+                      </button>
+                    ))}
+                  </div>
                 </div>
+
+                {explorerSource === "personal" && (
+                  <div className="space-y-1.5 rounded-xl border border-white/10 bg-black/40 p-2.5">
+                    <div className="flex gap-2">
+                      <input
+                        type="text"
+                        value={indexUser}
+                        onChange={(e) => setIndexUser(e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter") {
+                            e.preventDefault();
+                            void handleBulkIndex();
+                          }
+                        }}
+                        placeholder="Index Chess.com user's last 50 games..."
+                        className="min-w-0 flex-1 rounded-lg border border-white/10 bg-black/50 px-2.5 py-1.5 font-mono text-[11px] text-white placeholder:text-neutral-500 focus:border-[#8B5CF6] focus:outline-none"
+                      />
+                      <button
+                        type="button"
+                        disabled={indexing}
+                        onClick={handleBulkIndex}
+                        className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-lg border border-[#8B5CF6]/45 bg-[#8B5CF6]/15 px-2.5 py-1.5 font-mono text-[11px] font-medium text-[#a78bfa] transition hover:bg-[#8B5CF6]/25 disabled:opacity-50"
+                      >
+                        {indexing ? <Loader2 className="size-3 animate-spin" /> : null}
+                        Index
+                      </button>
+                    </div>
+                    {indexNotice && (
+                      <p className="font-mono text-[10px] text-[#22d3ee]">{indexNotice}</p>
+                    )}
+                  </div>
+                )}
 
                 {explorerSource === "lichess" && (
                   <div className="grid grid-cols-2 gap-2">
@@ -690,7 +979,7 @@ export function BoardPage() {
                     {explorerData.moves.length === 0 ? (
                       <p className="py-3 text-xs text-neutral-400">
                         {explorerSource === "personal"
-                          ? "No matching positions in your reviewed games yet. Analyze a PGN in Review to populate Your Games."
+                          ? "No matching positions in your indexed games yet. Enter your Chess.com username above or review a game."
                           : "No explorer games recorded from this position."}
                       </p>
                     ) : (
@@ -726,7 +1015,6 @@ export function BoardPage() {
               </div>
             )}
 
-            {/* Tab 3: 7-Piece Syzygy Tablebase */}
             {rightTab === "tablebase" && (
               <div className="space-y-2.5">
                 {pieceCount > 7 ? (
@@ -778,68 +1066,102 @@ export function BoardPage() {
             )}
           </div>
 
-          {/* Clickable Move History + Per-Ply Comment */}
+          {/* Clickable Variation Tree + Per-Ply Comment */}
           <div className="glass-panel rounded-2xl p-4">
             <div className="mb-2 flex items-center justify-between">
-              <span className="font-mono text-[11px] uppercase tracking-wider text-[#9c9c9d]">
-                Move History
+              <span className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.2em] text-neutral-500">
+                <GitBranch className="size-3 text-[#a78bfa]" />
+                Move Tree & Variations
               </span>
-              <span className="font-mono text-[11px] text-[#9c9c9d]">
-                {history.length - 1} plies
+              <span className="font-mono text-[11px] text-neutral-400">
+                {activePath.length - 1} plies
               </span>
             </div>
 
-            <div className="flex max-h-28 flex-wrap gap-1.5 overflow-y-auto">
+            <div className="flex max-h-32 flex-wrap gap-1.5 overflow-y-auto">
               <button
                 type="button"
                 onClick={() => {
-                  setCursor(0);
-                  setBoardFen(history[0].fen);
+                  setTree((prev) => ({ ...prev, activeId: prev.rootId }));
+                  setBoardFen(tree.nodes[tree.rootId].fen);
                 }}
                 className={cn(
                   "cursor-pointer rounded-md border px-2 py-1 font-mono text-xs transition",
-                  cursor === 0
+                  tree.activeId === tree.rootId
                     ? "border-[#8B5CF6]/65 bg-[#8B5CF6]/15 text-white"
                     : "border-white/10 text-neutral-400",
                 )}
               >
                 Start
               </button>
-              {history.slice(1).map((node, i) => {
-                const plyIdx = i + 1;
-                return (
-                  <button
-                    key={`${plyIdx}-${node.uci}`}
-                    type="button"
-                    onClick={() => {
-                      setCursor(plyIdx);
-                      setBoardFen(node.fen);
-                    }}
-                    className={cn(
-                      "cursor-pointer rounded-md border px-2 py-1 font-mono text-xs transition",
-                      cursor === plyIdx
-                        ? "border-[#8B5CF6]/65 bg-[#8B5CF6]/15 text-white"
-                        : "border-white/10 bg-white/[0.02] text-neutral-300 hover:bg-white/[0.06]",
-                    )}
-                  >
-                    {Math.floor(i / 2) + 1}
-                    {i % 2 === 0 ? "." : "..."}
-                    {node.san}
-                  </button>
-                );
-              })}
+              {displayLine.slice(1).map((node) => (
+                <button
+                  key={node.id}
+                  type="button"
+                  onClick={() => {
+                    setTree((prev) => ({ ...prev, activeId: node.id }));
+                    setBoardFen(node.fen);
+                  }}
+                  className={cn(
+                    "cursor-pointer rounded-md border px-2 py-1 font-mono text-xs transition",
+                    tree.activeId === node.id
+                      ? "border-[#8B5CF6]/65 bg-[#8B5CF6]/15 text-white"
+                      : "border-white/10 bg-white/[0.02] text-neutral-300 hover:bg-white/[0.06]",
+                  )}
+                >
+                  {Math.ceil(node.ply / 2)}
+                  {node.color === "w" ? "." : "..."}
+                  {node.san}
+                  {node.comment?.trim() ? " *" : ""}
+                </button>
+              ))}
             </div>
+
+            {variationBranches.length > 0 && (
+              <div className="mt-2.5 space-y-1 border-t border-white/5 pt-2.5">
+                {variationBranches.map((branch, bi) => (
+                  <div key={`${branch.parentPly}-${bi}`} className="flex flex-wrap items-center gap-1">
+                    <span className="font-mono text-[10px] text-[#22d3ee]">alt:</span>
+                    {branch.nodes.map((vn) => (
+                      <button
+                        key={vn.id}
+                        type="button"
+                        onClick={() => {
+                          setTree((prev) => ({ ...prev, activeId: vn.id }));
+                          setBoardFen(vn.fen);
+                        }}
+                        className={cn(
+                          "cursor-pointer rounded border px-1.5 py-0.5 font-mono text-[11px] transition",
+                          tree.activeId === vn.id
+                            ? "border-[#06B6D4]/70 bg-[#06B6D4]/20 text-white"
+                            : "border-white/10 bg-white/[0.02] text-neutral-400 hover:text-white",
+                        )}
+                      >
+                        {Math.ceil(vn.ply / 2)}
+                        {vn.color === "w" ? "." : "..."}
+                        {vn.san}
+                        {vn.comment?.trim() ? " *" : ""}
+                      </button>
+                    ))}
+                  </div>
+                ))}
+              </div>
+            )}
 
             <input
               type="text"
               value={activeNode.comment ?? ""}
               onChange={(e) => {
                 const val = e.target.value;
-                setHistory((prev) =>
-                  prev.map((n, idx) => (idx === cursor ? { ...n, comment: val } : n)),
-                );
+                setTree((prev) => ({
+                  ...prev,
+                  nodes: {
+                    ...prev.nodes,
+                    [prev.activeId]: { ...prev.nodes[prev.activeId], comment: val },
+                  },
+                }));
               }}
-              placeholder="Add an annotation comment for this ply..."
+              placeholder="Add a comment for this move (included in Copy PGN)..."
               className="mt-3 w-full rounded-lg border border-white/10 bg-black/45 px-3 py-1.5 text-xs text-white placeholder:text-neutral-500 focus:border-[#8B5CF6] focus:outline-none"
             />
           </div>
@@ -870,7 +1192,7 @@ export function BoardPage() {
                   setCopiedFen(true);
                   window.setTimeout(() => setCopiedFen(false), 1400);
                 }}
-                className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-white/12 bg-white/[0.06] px-2.5 py-1.5 text-xs text-[#d4d4d6] hover:text-white"
+                className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-white/12 bg-white/[0.06] px-2.5 py-1.5 text-xs text-neutral-300 hover:text-white"
               >
                 <Copy className="size-3.5" />
                 {copiedFen ? "Copied" : "Copy"}
@@ -885,8 +1207,7 @@ export function BoardPage() {
           <BoardEditorModal
             initialFen={currentFen}
             onApply={(fen) => {
-              setHistory([{ fen, san: null, uci: null }]);
-              setCursor(0);
+              setTree(createInitialTree(fen));
               setBoardFen(fen);
             }}
             onClose={() => setEditorOpen(false)}

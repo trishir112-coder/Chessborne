@@ -2,6 +2,12 @@ import { Chess } from "chess.js";
 import type { ExplorerData, ExplorerMoveStat, ReviewedGame, TablebaseResult } from "@/types/chess";
 import { detectOpening } from "./openings";
 
+export interface IndexedExplorerGame {
+  id: string;
+  result: string;
+  moves: Array<{ fenBefore: string; uci: string; san: string }>;
+}
+
 const tablebaseCache = new Map<string, TablebaseResult>();
 const explorerCache = new Map<string, ExplorerData>();
 
@@ -30,26 +36,50 @@ export async function fetchTablebase(fen: string): Promise<TablebaseResult | nul
 
 export interface ExplorerQuery {
   source: "masters" | "lichess" | "personal";
-  ratings?: string; // e.g. "1600,1800,2000,2200,2500"
-  speeds?: string; // e.g. "blitz,rapid,classical"
+  ratings?: string;
+  speeds?: string;
   savedGames?: ReviewedGame[];
+  indexedGames?: IndexedExplorerGame[];
   sanHistory?: string[];
 }
 
 function normalizeFenKey(fen: string): string {
-  // Position + turn + castling + ep (ignore halfmove/fullmove clocks for matching)
   return fen.split(" ").slice(0, 4).join(" ");
 }
 
-function queryPersonalGames(fen: string, savedGames: ReviewedGame[], sanHistory: string[]): ExplorerData {
+function queryPersonalGames(
+  fen: string,
+  savedGames: ReviewedGame[],
+  indexedGames: IndexedExplorerGame[],
+  sanHistory: string[],
+): ExplorerData {
   const targetKey = normalizeFenKey(fen);
+  const startKey = normalizeFenKey(new Chess().fen());
   const moveMap = new Map<string, ExplorerMoveStat>();
   let totalW = 0;
   let totalD = 0;
   let totalB = 0;
 
-  for (const game of savedGames) {
-    const startKey = normalizeFenKey(new Chess().fen());
+  // Deduplicate reviewed + bulk-indexed games by id/pgn key
+  const merged: IndexedExplorerGame[] = [];
+  const seenIds = new Set<string>();
+  for (const g of indexedGames) {
+    if (seenIds.has(g.id)) continue;
+    seenIds.add(g.id);
+    merged.push(g);
+  }
+  for (const g of savedGames) {
+    const key = g.id;
+    if (seenIds.has(key)) continue;
+    seenIds.add(key);
+    merged.push({
+      id: key,
+      result: g.result,
+      moves: g.moves.map((m) => ({ fenBefore: m.fenBefore, uci: m.uci, san: m.san })),
+    });
+  }
+
+  for (const game of merged) {
     const outcomeW = game.result === "1-0" ? 1 : 0;
     const outcomeD = game.result === "1/2-1/2" ? 1 : 0;
     const outcomeB = game.result === "0-1" ? 1 : 0;
@@ -110,7 +140,12 @@ function queryPersonalGames(fen: string, savedGames: ReviewedGame[], sanHistory:
 
 export async function fetchOpeningExplorer(fen: string, query: ExplorerQuery): Promise<ExplorerData> {
   if (query.source === "personal") {
-    return queryPersonalGames(fen, query.savedGames ?? [], query.sanHistory ?? []);
+    return queryPersonalGames(
+      fen,
+      query.savedGames ?? [],
+      query.indexedGames ?? [],
+      query.sanHistory ?? [],
+    );
   }
 
   const cacheKey = `${query.source}:${query.ratings ?? ""}:${query.speeds ?? ""}:${fen}`;
