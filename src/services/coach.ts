@@ -106,6 +106,7 @@ function findHangingTarget(chessAfter: Chess, moverColor: "w" | "b"): string | n
 function generateCoachExplanation(params: {
   san: string;
   color: "w" | "b";
+  playerName: string;
   classification: MoveClassification;
   bestMoveSan: string | null;
   fenBefore: string;
@@ -118,6 +119,7 @@ function generateCoachExplanation(params: {
   const {
     san,
     color,
+    playerName,
     classification,
     bestMoveSan,
     fenAfter,
@@ -127,7 +129,7 @@ function generateCoachExplanation(params: {
     openingName,
   } = params;
 
-  const sideLabel = color === "w" ? "White" : "Black";
+  const sideLabel = playerName;
   const chessAfter = new Chess(fenAfter);
   const isMate = chessAfter.isCheckmate();
   const isCheck = chessAfter.inCheck();
@@ -176,6 +178,15 @@ function generateCoachExplanation(params: {
       return `${san} severely damages ${sideLabel}'s position (eval ${evalAfterWhiteCp >= 0 ? `+${evalText}` : evalText}).${bestMoveSan ? ` ${bestMoveSan} prevented the collapse.` : ""}`;
     }
   }
+}
+
+export function getPerformanceTier(elo: number): string {
+  if (elo >= 2500) return "Grandmaster Level";
+  if (elo >= 2200) return "Master Level";
+  if (elo >= 1900) return "Expert Level";
+  if (elo >= 1600) return "Advanced Club";
+  if (elo >= 1200) return "Intermediate";
+  return "Developing";
 }
 
 export function formatClassificationLabel(c: MoveClassification): string {
@@ -248,6 +259,8 @@ export async function reviewPgnGame(
     throw new Error("No valid chess moves found in this PGN.");
   }
 
+  const whiteName = headers.White && headers.White !== "?" ? headers.White : "Player 1";
+  const blackName = headers.Black && headers.Black !== "?" ? headers.Black : "Player 2";
   const sanHistory = verboseMoves.map((m) => m.san);
   const detectedOpening = detectOpening(sanHistory);
   const openingName = headers.Opening || detectedOpening.name;
@@ -403,6 +416,7 @@ export async function reviewPgnGame(
     const coachNote = generateCoachExplanation({
       san: p.san,
       color: p.color,
+      playerName: p.color === "w" ? whiteName : blackName,
       classification,
       bestMoveSan: beforeEval.bestMoveSan,
       fenBefore: p.fenBefore,
@@ -459,9 +473,9 @@ export async function reviewPgnGame(
 
   return {
     id: `game-${Date.now()}`,
-    title: headers.Event && headers.Event !== "?" ? headers.Event : `${headers.White || "White"} vs ${headers.Black || "Black"}`,
-    white: headers.White || "White",
-    black: headers.Black || "Black",
+    title: headers.Event && headers.Event !== "?" ? headers.Event : `${whiteName} vs ${blackName}`,
+    white: whiteName,
+    black: blackName,
     whiteElo: whiteEloHeader && !Number.isNaN(whiteEloHeader) ? whiteEloHeader : undefined,
     blackElo: blackEloHeader && !Number.isNaN(blackEloHeader) ? blackEloHeader : undefined,
     result: headers.Result || "*",

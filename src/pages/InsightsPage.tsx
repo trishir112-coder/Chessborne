@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { AlertTriangle, BookOpen, Compass, Send, Sparkles } from "lucide-react";
+import { AlertTriangle, Award, BookOpen, Compass, Send, Sparkles } from "lucide-react";
 import { useChess } from "@/context/chess-context";
 import {
   formatClassificationGlyph,
   formatClassificationLabel,
+  getPerformanceTier,
 } from "@/services/coach";
 import type { GamePhase } from "@/types/chess";
 import { cn } from "@/lib/utils";
@@ -119,6 +120,87 @@ export function InsightsPage() {
         </button>
       </div>
 
+      {/* Estimated Match Rating Section (Chess.com style) */}
+      <section className="glass-panel mb-6 rounded-2xl border-[#8B5CF6]/25 bg-gradient-to-r from-[#8B5CF6]/10 via-[#0a0a0a]/75 to-[#06B6D4]/10 p-5">
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <Award className="size-4 text-[#22d3ee]" />
+            <h2 className="font-mono text-xs font-semibold uppercase tracking-[0.2em] text-white">
+              Estimated Match Rating
+            </h2>
+          </div>
+          <span className="font-mono text-[11px] text-neutral-400">
+            Performance Elo calculated from move accuracy
+          </span>
+        </div>
+
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          {[
+            {
+              name: reviewedGame.white,
+              est: reviewedGame.estimatedWhiteElo,
+              actual: reviewedGame.whiteElo,
+              acc: reviewedGame.whiteAccuracy,
+              color: "w" as const,
+            },
+            {
+              name: reviewedGame.black,
+              est: reviewedGame.estimatedBlackElo,
+              actual: reviewedGame.blackElo,
+              acc: reviewedGame.blackAccuracy,
+              color: "b" as const,
+            },
+          ].map((p) => {
+            const delta = p.actual ? p.est - p.actual : null;
+            return (
+              <div
+                key={p.color}
+                className="flex items-center justify-between gap-4 rounded-xl border border-white/10 bg-black/55 px-4 py-3.5"
+              >
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2">
+                    <span
+                      className={cn(
+                        "inline-block h-2.5 w-2.5 shrink-0 rounded-full border border-white/30",
+                        p.color === "w" ? "bg-white" : "bg-neutral-900",
+                      )}
+                    />
+                    <span className="truncate text-sm font-medium text-white">{p.name}</span>
+                    {p.actual && (
+                      <span className="font-mono text-xs text-neutral-400">({p.actual})</span>
+                    )}
+                  </div>
+                  <p className="mt-1 font-mono text-[11px] text-neutral-400">
+                    {getPerformanceTier(p.est)} · {p.acc}% Accuracy
+                  </p>
+                </div>
+
+                <div className="text-right">
+                  <span
+                    className={cn(
+                      "block font-mono text-3xl font-bold leading-none",
+                      p.color === "w" ? "text-white" : "text-[#22d3ee]",
+                    )}
+                  >
+                    {p.est}
+                  </span>
+                  {delta !== null && (
+                    <span
+                      className={cn(
+                        "mt-1 inline-block font-mono text-[11px] font-semibold",
+                        delta >= 0 ? "text-[#10B981]" : "text-rose-400",
+                      )}
+                    >
+                      {delta >= 0 ? `+${delta} vs base` : `${delta} vs base`}
+                    </span>
+                  )}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </section>
+
       {/* 3 Phase Accuracy Cards */}
       <section className="grid grid-cols-1 gap-4 md:grid-cols-3">
         {PHASE_META.map((phase) => {
@@ -134,17 +216,17 @@ export function InsightsPage() {
               <p className="mt-1 text-xs font-light text-neutral-400">{phase.desc}</p>
 
               <div className="mt-4 grid grid-cols-2 gap-3 border-t border-white/5 pt-3">
-                <div>
-                  <span className="block font-mono text-[10px] uppercase tracking-[0.2em] text-neutral-500">
-                    White
+                <div className="min-w-0">
+                  <span className="block truncate font-mono text-[10px] uppercase tracking-[0.14em] text-neutral-400">
+                    {reviewedGame.white}
                   </span>
                   <span className="font-mono text-2xl font-bold text-white">
                     {stats.white}%
                   </span>
                 </div>
-                <div>
-                  <span className="block font-mono text-[10px] uppercase tracking-[0.2em] text-neutral-500">
-                    Black
+                <div className="min-w-0">
+                  <span className="block truncate font-mono text-[10px] uppercase tracking-[0.14em] text-neutral-400">
+                    {reviewedGame.black}
                   </span>
                   <span className="font-mono text-2xl font-bold text-[#22d3ee]">
                     {stats.black}%
@@ -209,10 +291,10 @@ export function InsightsPage() {
               strokeDasharray="4 4"
             />
             <text x="16" y="22" fill="#a3a3a3" fontSize="10" fontFamily="monospace">
-              +7.0 White
+              +7.0 {reviewedGame.white}
             </text>
             <text x="16" y="210" fill="#a3a3a3" fontSize="10" fontFamily="monospace">
-              -7.0 Black
+              -7.0 {reviewedGame.black}
             </text>
 
             {areaPath && <path d={areaPath} fill="url(#evalSwingFill)" />}

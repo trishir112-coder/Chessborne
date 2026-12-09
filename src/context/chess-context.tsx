@@ -12,7 +12,7 @@ import {
 } from "@/services/engine";
 import { SAMPLE_GAMES } from "@/services/openings";
 
-const STORAGE_GAMES_KEY = "chessborne:saved_games:v1";
+const STORAGE_GAMES_KEY = "chessborne:saved_games:v2";
 
 function loadSavedGames(): ReviewedGame[] {
   try {

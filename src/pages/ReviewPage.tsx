@@ -3,6 +3,7 @@ import { Chess, type PieceSymbol } from "chess.js";
 import { useLocation, useNavigate } from "react-router-dom";
 import {
   ArrowLeftRight,
+  Award,
   ChevronFirst,
   ChevronLast,
   ChevronLeft,
@@ -20,6 +21,7 @@ import { useChess } from "@/context/chess-context";
 import {
   formatClassificationGlyph,
   formatClassificationLabel,
+  getPerformanceTier,
 } from "@/services/coach";
 import { SAMPLE_GAMES } from "@/services/openings";
 import type { MoveClassification } from "@/types/chess";
@@ -214,6 +216,42 @@ export function ReviewPage() {
   const evalCp = currentMove ? currentMove.evalAfterWhiteCp : 20;
   const mate = currentMove ? currentMove.mateAfter : null;
 
+  const topPlayer = reviewedGame
+    ? orientation === "w"
+      ? {
+          name: reviewedGame.black,
+          elo: reviewedGame.blackElo,
+          est: reviewedGame.estimatedBlackElo,
+          acc: reviewedGame.blackAccuracy,
+          color: "b" as const,
+        }
+      : {
+          name: reviewedGame.white,
+          elo: reviewedGame.whiteElo,
+          est: reviewedGame.estimatedWhiteElo,
+          acc: reviewedGame.whiteAccuracy,
+          color: "w" as const,
+        }
+    : null;
+
+  const bottomPlayer = reviewedGame
+    ? orientation === "w"
+      ? {
+          name: reviewedGame.white,
+          elo: reviewedGame.whiteElo,
+          est: reviewedGame.estimatedWhiteElo,
+          acc: reviewedGame.whiteAccuracy,
+          color: "w" as const,
+        }
+      : {
+          name: reviewedGame.black,
+          elo: reviewedGame.blackElo,
+          est: reviewedGame.estimatedBlackElo,
+          acc: reviewedGame.blackAccuracy,
+          color: "b" as const,
+        }
+    : null;
+
   return (
     <main className="relative z-10 mx-auto max-w-7xl px-4 pb-16 pt-28 sm:px-6">
       {/* Top workspace bar */}
@@ -233,8 +271,26 @@ export function ReviewPage() {
       </div>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,560px)_1fr]">
-        {/* Left column: Eval bar + Board + Navigation + Virtual Coach */}
+        {/* Left column: Player strips + Eval bar + Board + Navigation + Virtual Coach */}
         <div className="flex flex-col gap-3">
+          {topPlayer && (
+            <div className="flex items-center justify-between rounded-xl border border-white/10 bg-[#0a0a0a]/70 px-3.5 py-2">
+              <div className="flex min-w-0 items-center gap-2">
+                <span
+                  className={cn(
+                    "inline-block h-2.5 w-2.5 shrink-0 rounded-full border border-white/30",
+                    topPlayer.color === "w" ? "bg-white" : "bg-neutral-900",
+                  )}
+                />
+                <span className="truncate text-sm font-medium text-white">{topPlayer.name}</span>
+                {topPlayer.elo && (
+                  <span className="font-mono text-xs text-neutral-400">({topPlayer.elo})</span>
+                )}
+              </div>
+              <span className="font-mono text-xs text-[#22d3ee]">{topPlayer.acc}%</span>
+            </div>
+          )}
+
           <div className="flex items-stretch gap-3">
             <div className="hidden h-auto self-stretch sm:block">
               <EvalBar evalCp={evalCp} mate={mate} orientation={orientation} className="h-full" />
@@ -256,6 +312,24 @@ export function ReviewPage() {
               />
             </div>
           </div>
+
+          {bottomPlayer && (
+            <div className="flex items-center justify-between rounded-xl border border-white/10 bg-[#0a0a0a]/70 px-3.5 py-2">
+              <div className="flex min-w-0 items-center gap-2">
+                <span
+                  className={cn(
+                    "inline-block h-2.5 w-2.5 shrink-0 rounded-full border border-white/30",
+                    bottomPlayer.color === "w" ? "bg-white" : "bg-neutral-900",
+                  )}
+                />
+                <span className="truncate text-sm font-medium text-white">{bottomPlayer.name}</span>
+                {bottomPlayer.elo && (
+                  <span className="font-mono text-xs text-neutral-400">({bottomPlayer.elo})</span>
+                )}
+              </div>
+              <span className="font-mono text-xs text-[#a78bfa]">{bottomPlayer.acc}%</span>
+            </div>
+          )}
 
           <div className="glass-panel flex flex-wrap items-center justify-between gap-2 rounded-2xl px-3 py-2.5">
             <div className="flex items-center gap-1">
@@ -368,7 +442,11 @@ export function ReviewPage() {
                         : {
                             ply: currentMove.ply,
                             status: "prompt",
-                            feedback: `Find a stronger move for ${currentMove.color === "w" ? "White" : "Black"} instead of ${currentMove.san}.`,
+                            feedback: `Find a stronger move for ${
+                              currentMove.color === "w"
+                                ? (reviewedGame?.white ?? "Player 1")
+                                : (reviewedGame?.black ?? "Player 2")
+                            } instead of ${currentMove.san}.`,
                           },
                     )
                   }
@@ -437,6 +515,82 @@ export function ReviewPage() {
                       {reviewedGame.blackCounts.mistake}M · {reviewedGame.blackCounts.blunder}B
                     </span>
                   </div>
+                </div>
+              </div>
+
+              {/* Chess.com-Style Estimated Match Rating Section */}
+              <div className="mt-3 rounded-xl border border-[#8B5CF6]/25 bg-gradient-to-r from-[#8B5CF6]/10 via-[#0a0a0a]/60 to-[#06B6D4]/10 p-3.5">
+                <div className="mb-2.5 flex items-center justify-between">
+                  <span className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.2em] text-[#a78bfa]">
+                    <Award className="size-3.5 text-[#22d3ee]" />
+                    Estimated Match Rating
+                  </span>
+                  <span className="font-mono text-[10px] text-neutral-400">
+                    Game Rating
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-2 gap-3">
+                  {[
+                    {
+                      name: reviewedGame.white,
+                      est: reviewedGame.estimatedWhiteElo,
+                      actual: reviewedGame.whiteElo,
+                      color: "w" as const,
+                    },
+                    {
+                      name: reviewedGame.black,
+                      est: reviewedGame.estimatedBlackElo,
+                      actual: reviewedGame.blackElo,
+                      color: "b" as const,
+                    },
+                  ].map((p) => {
+                    const delta = p.actual ? p.est - p.actual : null;
+                    return (
+                      <div
+                        key={p.color}
+                        className="rounded-xl border border-white/10 bg-black/55 px-3 py-2.5"
+                      >
+                        <div className="flex items-center gap-1.5">
+                          <span
+                            className={cn(
+                              "inline-block h-2 w-2 shrink-0 rounded-full border border-white/30",
+                              p.color === "w" ? "bg-white" : "bg-neutral-900",
+                            )}
+                          />
+                          <span className="truncate text-xs font-medium text-neutral-200">
+                            {p.name}
+                          </span>
+                        </div>
+
+                        <div className="mt-1.5 flex items-baseline gap-2">
+                          <span
+                            className={cn(
+                              "font-mono text-2xl font-bold",
+                              p.color === "w" ? "text-white" : "text-[#22d3ee]",
+                            )}
+                          >
+                            {p.est}
+                          </span>
+                          {delta !== null && (
+                            <span
+                              className={cn(
+                                "font-mono text-[11px] font-semibold",
+                                delta >= 0 ? "text-[#10B981]" : "text-rose-400",
+                              )}
+                            >
+                              {delta >= 0 ? `+${delta}` : delta}
+                            </span>
+                          )}
+                        </div>
+
+                        <div className="mt-0.5 flex items-center justify-between font-mono text-[10px] text-neutral-400">
+                          <span>{getPerformanceTier(p.est)}</span>
+                          {p.actual && <span>Base {p.actual}</span>}
+                        </div>
+                      </div>
+                    );
+                  })}
                 </div>
               </div>
 
